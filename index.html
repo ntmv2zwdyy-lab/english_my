@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ff7a59">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="English">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>Мой английский: 28 дней до разговора</title>
+<style>
+:root{color-scheme:light}
+*{min-width:0}
+body{overflow-x:clip}
+.bubble{padding:10px 14px;border-radius:14px;margin:8px 0;max-width:88%;white-space:pre-wrap}
+.bubble.me{background:var(--accent-soft);margin-left:auto}
+.bubble.ai{background:#f1eee8}
+.bubble .fix{display:block;margin-top:6px;font-size:14px;color:var(--ok)}
+.chatbox{min-height:200px;max-height:55vh;overflow-y:auto;padding:4px 2px}
+.out{white-space:pre-wrap;background:#f6f3ee;border-radius:10px;padding:12px;margin-top:10px;font-size:15px}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;max-width:100%}
+.btn,.icon,nav button{min-height:40px}
+input,textarea,select{font-size:16px}
+nav button{flex:none;font-family:inherit;font-weight:700}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center}
+.hero svg,.wk svg{width:100%;height:auto;display:block}
+.wk{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;margin:22px 0 10px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:10px 14px}
+.wk h3{margin:0;font-size:18px}
+.extl{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.code{width:100%;min-height:90px;font-family:ui-monospace,monospace;font-size:12px}
+@media(max-width:520px){.hero{grid-template-columns:minmax(0,1fr) 96px}.wk{grid-template-columns:80px minmax(0,1fr)}}
+.teacher{background:linear-gradient(135deg,#ffeadf,#f3e8ff);border-color:#f5d3c4}
+.ava{width:64px;height:64px;flex:none;margin-right:12px}
+.tmsg{font-size:16px;white-space:pre-wrap;margin-top:2px}
+.progress.xp{height:14px}.progress.xp>div{background:linear-gradient(90deg,#f6a531,#d9572b)}
+.progress.thin{height:6px;margin-top:4px}.progress.thin>div{background:var(--ok)}
+.quest{padding:8px 0;border-bottom:1px dashed var(--line)}.quest.ok span{color:var(--ok)}
+.ach.locked{opacity:.55}.ach{cursor:default;text-align:center}
+.celebrate{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.cbox{background:#fff;border-radius:18px;padding:26px;text-align:center;max-width:340px;animation:pop .35s ease}
+.ct{font-size:22px;font-weight:700;margin-bottom:6px}.cs{color:var(--muted);margin-bottom:14px}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.cbox{animation:none}}
+@media(max-width:600px){header{position:static}.stat{font-size:13px;padding:3px 9px}.top{padding-top:10px}.card{padding:14px}main{padding:12px}}
+:root{
+  --bg:#fff7ef; --card:#ffffff; --ink:#3a2e39; --muted:#857a80; --line:#f0e2d8;
+  --accent:#ff7a59; --accent-soft:#ffe8de; --ok:#3aa676; --ok-soft:#e1f5ea; --warn:#f6a531;
+  --lav:#efe6ff; --mint:#ddf5ec; --sun:#fff1c9;
+  --radius:20px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#ffe3d6,#fff7ef);border-bottom:1px solid var(--line)}
+.top{max-width:980px;margin:0 auto;padding:14px 18px 0;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top h1{font-size:21px;margin:0;flex:1;font-weight:800}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+nav{max-width:980px;margin:0 auto;padding:10px 18px;display:flex;gap:6px;overflow-x:auto}
+nav button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:15px;cursor:pointer;white-space:nowrap;color:var(--ink)}
+nav button.on{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 4px 12px rgba(255,122,89,.35)}
+main{max-width:980px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px;box-shadow:0 6px 18px rgba(120,70,50,.06)}
+.card h2{margin:0 0 6px;font-size:22px;font-weight:800}
+.card h3{margin:0 0 8px;font-size:17px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:14px;font-weight:700;font-family:inherit;padding:7px 12px;font-size:15px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.good{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.rec{background:#c0392b;border-color:#c0392b;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden}
+.progress>div{height:100%;background:var(--accent);transition:width .3s}
+.block{border:1px solid var(--line);border-radius:18px;margin-bottom:10px;overflow:hidden;background:#fff;box-shadow:0 4px 12px rgba(120,70,50,.05)}
+.block-head{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;background:#fff}
+.block-head .chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;cursor:pointer}
+.block.done .chk{background:var(--ok);border-color:var(--ok)}
+.block.done .block-head{background:var(--ok-soft)}
+.block-head .t{flex:1;font-weight:600}
+.block-head .min{font-size:13px;color:var(--muted)}
+.block-body{padding:4px 16px 16px;display:none}
+.block.open .block-body{display:block}
+.phrase{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line)}
+.phrase:last-child{border-bottom:0}
+.phrase .en{font-weight:600}
+.phrase .ru{color:var(--muted);font-size:14px}
+.phrase .txt{flex:1}
+.icon{border:1px solid var(--line);background:#fff;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:16px;flex:none}
+.icon:hover{border-color:var(--ink)}
+.result{font-size:14px;margin-top:3px}
+.tip{background:var(--sun);border-radius:14px;padding:10px 14px;margin:8px 0;font-size:15px}
+textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;resize:vertical}
+input[type=text]{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.day{border:1px solid var(--line);border-radius:16px;padding:10px 12px;background:#fff;cursor:pointer}
+.day:hover{border-color:var(--ink)}
+.day.today{border:2px solid var(--accent)}
+.day.full{background:var(--ok-soft)}
+.day .n{font-size:13px;color:var(--muted)}
+.flash{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:20px}
+.flash .front{font-size:22px}
+.flash .back{font-size:24px;font-weight:700;color:var(--accent)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;cursor:pointer}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:#fde2e0;border-color:#c0392b}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit}
+.answer-line{min-height:44px;border:1px dashed var(--line);border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:6px}
+.res-item{padding:10px 0;border-bottom:1px dashed var(--line)}
+.res-item:last-child{border-bottom:0}
+.cheer{font-size:15px}
+.hidden{display:none}
+.week-title{margin:18px 0 8px;font-size:17px}
+@media(max-width:600px){.top h1{font-size:17px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>☕ Мой английский: 28 дней до разговора</h1>
+    <div class="stats">
+      <span class="stat" id="stDay"></span>
+      <span class="stat" id="stStreak"></span>
+      <span class="stat" id="stTime"></span>
+      <span class="stat" id="stXP"></span>
+    </div>
+  </div>
+  <nav id="nav">
+    <button data-tab="today" class="on">Сегодня</button>
+    <button data-tab="talk">Разговор с ИИ</button>
+    <button data-tab="cards">Карточки</button>
+    <button data-tab="program">Программа</button>
+    <button data-tab="tests">Тесты</button>
+    <button data-tab="rewards">🏆 Награды</button>
+    <button data-tab="story">Мой рассказ</button>
+    <button data-tab="res">Приложения и видео</button>
+    <button data-tab="settings">Настройки</button>
+  </nav>
+</header>
+<main id="main"></main>
+<p class="small muted" style="text-align:center;margin:10px 0 30px" id="sync">загружаю прогресс…</p>
+<script>
+{
+/* ================== ДАННЫЕ КУРСА ================== */
+const WEEKS = [
+  {n:1, t:"Неделя 1. Просьбы и выживание", goal:"Уметь попросить, переспросить и не теряться в кафе, магазине, на улице."},
+  {n:2, t:"Неделя 2. Знакомство и small talk", goal:"Рассказать о себе, задавать вопросы, переписываться и договориться о встрече."},
+  {n:3, t:"Неделя 3. Свободный разговор", goal:"Рассказывать истории, говорить о прошлом и планах, высказывать мнение."},
+  {n:4, t:"Неделя 4. Сложнее: переезд, работа, жизнь", goal:"Говорить на взрослые темы и выдать монолог на 3 минуты."}
+];
+
+const DAYS = [
+/* ---------- НЕДЕЛЯ 1 ---------- */
+{t:"Вежливость и «я не понимаю»", g:"«Could you + глагол, please?» — самая вежливая просьба. Если не поняли, не молчите: переспросить нормально, носители делают это постоянно.",
+ p:[["Hi! I'm Anna. Nice to meet you.","Привет! Я Анна. Приятно познакомиться."],["Sorry, I don't understand.","Извините, я не понимаю."],["Could you repeat that, please?","Не могли бы вы повторить?"],["Could you speak more slowly, please?","Можете говорить помедленнее?"],["How do you say «окно» in English?","Как сказать «окно» по-английски?"],["What does this word mean?","Что значит это слово?"],["My English isn't very good yet, but I'm learning.","Мой английский пока не очень, но я учусь."],["Thank you so much!","Огромное спасибо!"]],
+ v:"English with Lucy basic phrases for beginners", s:"Представьте: к вам подошёл иностранец. Вслух 5 раз подряд: поздоровайтесь, представьтесь, попросите повторить и скажите, что учите английский. Говорите громко, это важно для смелости.", wr:"Напишите 3–4 предложения о себе: как вас зовут, откуда вы, почему учите английский.",
+ live:"Установите Tandem или HelloTalk (ссылки во вкладке «Приложения и видео»). В профиль вставьте: «Hi! I'm (ваше имя) from Russia. I'm learning English and I can help you with Russian 🙂». Найдите 3 человека, которые учат русский, и поздоровайтесь."},
+{t:"Просьбы: Can I / Could you / I'd like", g:"Can I…? — прошу разрешения для себя. Could you…? — прошу другого человека. I'd like… = I would like, вежливое «я хочу». Would you mind + глагол с -ing = «вы не против…?»",
+ p:[["Can I ask you something?","Можно вас кое о чём спросить?"],["Could you help me, please?","Не могли бы вы мне помочь?"],["Can I have a glass of water, please?","Можно мне стакан воды?"],["I'd like a coffee, please.","Я бы хотела кофе."],["Would you mind taking a photo of us?","Вы не против нас сфотографировать?"],["Is it possible to pay by card?","Можно оплатить картой?"],["Could you show me, please?","Покажете, пожалуйста?"],["Do you have a minute?","У вас есть минутка?"]],
+ v:"polite requests in English can could would you mind", s:"Пройдитесь мысленно по своему дню и придумайте 10 просьб по шаблонам Can I… / Could you… / I'd like…. Скажите каждую вслух дважды.", wr:"Напишите 5 просьб, которые реально пригодятся вам в поездке.",
+ live:"Напишите двум собеседникам по одной фразе дня. Например: «Can I ask you something? What do you do?»"},
+{t:"В кафе и ресторане", g:"«I'll have…» — так в кафе говорят «я возьму». Some — в утверждениях и просьбах, any — в вопросах и отрицаниях.",
+ p:[["A table for two, please.","Столик на двоих, пожалуйста."],["Can I see the menu, please?","Можно меню?"],["What do you recommend?","Что вы посоветуете?"],["I'll have the chicken salad.","Я возьму салат с курицей."],["No sugar, please.","Без сахара, пожалуйста."],["Is this vegetarian?","Это вегетарианское?"],["Can we have the bill, please?","Можно счёт?"],["It was delicious, thank you!","Было очень вкусно, спасибо!"]],
+ v:"ordering food in a restaurant English conversation", s:"Разыграйте поход в кафе от начала до конца: войти, попросить столик, заказать, спросить совет, попросить счёт. Говорите за себя и за официанта.", wr:"Опишите любимое кафе в 4–5 предложениях: где оно, что вы там берёте, почему нравится.",
+ live:"Спросите собеседника: «What's a typical breakfast in your country?» и расскажите про свой."},
+{t:"Магазин и деньги", g:"this/these — то, что рядом (это/эти), that/those — то, что дальше (то/те).",
+ p:[["How much is this?","Сколько это стоит?"],["Do you have this in a smaller size?","Есть такое на размер меньше?"],["Can I try it on?","Можно примерить?"],["I'm just looking, thanks.","Я просто смотрю, спасибо."],["Where is the fitting room?","Где примерочная?"],["Is there a discount?","Есть скидка?"],["I'll take it.","Я возьму это."],["Can I get a receipt?","Можно чек?"]],
+ v:"shopping for clothes English conversation", s:"Откройте любой интернет-магазин одежды и «купите» 3 вещи вслух: спросите цену, размер, примерку, оплату картой.", wr:"Напишите диалог из 6 реплик между вами и продавцом.",
+ live:"Спросите: «Do you like shopping?» и ответьте сами, когда спросят вас."},
+{t:"Дорога и транспорт", g:"«How do I get to…?» — как добраться до… Полезные слова: straight (прямо), left/right, next to (рядом), opposite (напротив), corner (угол).",
+ p:[["Excuse me, how do I get to the station?","Извините, как добраться до вокзала?"],["Is it far from here?","Это далеко отсюда?"],["Go straight and turn left.","Идите прямо и поверните налево."],["Which bus goes to the city center?","Какой автобус идёт в центр?"],["One ticket to the airport, please.","Один билет до аэропорта, пожалуйста."],["Where is the nearest metro station?","Где ближайшее метро?"],["I'm lost. Can you help me?","Я заблудилась. Поможете?"],["How long does it take?","Сколько это занимает времени?"]],
+ v:"asking for directions in English conversation", s:"Откройте карту своего города. Объясните вслух дорогу от дома до трёх мест: магазин, метро, кафе.", wr:"Напишите, как добраться от вашего дома до работы или центра (4–5 предложений).",
+ live:"Спросите собеседника, как он добирается до работы или учёбы: «How do you get to work?»"},
+{t:"Жильё, отель и проблемы", g:"There is (один предмет) / There are (несколько) = «есть, имеется». There's a problem with… — «есть проблема с…».",
+ p:[["I have a reservation under the name Anna.","У меня бронь на имя Анна."],["What time is check-out?","Во сколько выезд?"],["What's the Wi-Fi password?","Какой пароль от Wi-Fi?"],["The Wi-Fi isn't working.","Wi-Fi не работает."],["There's a problem with my room.","С моим номером проблема."],["Could I have an extra towel?","Можно ещё одно полотенце?"],["Can I leave my luggage here?","Можно оставить здесь багаж?"],["Could you call a taxi for me?","Не могли бы вы вызвать мне такси?"]],
+ v:"hotel check in English conversation", s:"Разыграйте заселение в отель и жалобу: не работает Wi-Fi и нет полотенца. Будьте вежливой, но настойчивой.", wr:"Напишите короткое сообщение хозяину квартиры: что не работает и о чём вы просите.",
+ live:"Отправьте первое голосовое сообщение (10–20 секунд): поздоровайтесь и скажите 2 фразы о себе. Да, страшно. Это и есть тренировка."},
+{t:"Повторение недели и экстренные ситуации", g:"Сегодня день закрепления. Пройдите тест недели во вкладке «Тесты». Меньше 70%? Не страшно: повторите карточки и пройдите ещё раз завтра.",
+ p:[["I need help.","Мне нужна помощь."],["Please call an ambulance.","Пожалуйста, вызовите скорую."],["I lost my phone.","Я потеряла телефон."],["Where is the pharmacy?","Где аптека?"],["I don't feel well.","Мне нехорошо."],["Can you write it down, please?","Можете записать?"],["No problem! You're welcome.","Без проблем! Пожалуйста."],["Have a nice day!","Хорошего дня!"]],
+ v:"English speaking practice beginners 50 useful phrases", s:"Без подсказок скажите 15 любых просьб из этой недели. Потом 10 минут поговорите с ИИ: попросите его разыграть ситуацию в кафе или на улице.", wr:"Напишите диалог из 6–8 реплик: вы в чужом городе, потеряли телефон и просите помощи.",
+ live:"Пройдите тест недели 1 во вкладке «Тесты» и напишите собеседнику: «I've been learning English for a week!»", test:1},
+
+/* ---------- НЕДЕЛЯ 2 ---------- */
+{t:"Рассказать о себе", g:"I am (я есть), I have (у меня есть), I like + глагол с -ing (люблю что-то делать). I've been to… — я была в…",
+ p:[["I'm from Russia.","Я из России."],["I live in Moscow.","Я живу в Москве."],["I work as a designer.","Я работаю дизайнером."],["I'm learning English because I want to travel.","Я учу английский, потому что хочу путешествовать."],["In my free time I like reading and walking.","В свободное время я люблю читать и гулять."],["I'm a bit shy, but I'm friendly.","Я немного стеснительная, но дружелюбная."],["I've been to Turkey and Georgia.","Я была в Турции и Грузии."],["I'd love to live abroad one day.","Я бы очень хотела когда-нибудь жить за границей."]],
+ v:"how to introduce yourself in English", s:"Расскажите о себе вслух 1 минуту. Потом в «Разговоре с ИИ» попросите ИИ задать вам 10 вопросов о вас и отвечайте голосом. Сохраните свой рассказ во вкладке «Мой рассказ», на 28-й день сравните.", wr:"Напишите текст «About me» на 8 предложений. Он пойдёт в профиль Tandem/HelloTalk.",
+ live:"Обновите профиль в приложении своим текстом «About me»."},
+{t:"Вопросы собеседнику", g:"Do you…? — про привычки. Are you…? — про состояние. Have you ever…? — «ты когда-нибудь…?». Хороший собеседник задаёт вопросы, а не только отвечает.",
+ p:[["Where are you from?","Откуда ты?"],["What do you do?","Чем ты занимаешься (по работе)?"],["How long have you been here?","Как давно ты здесь?"],["What do you like to do for fun?","Что любишь делать для удовольствия?"],["Have you ever been to Russia?","Ты когда-нибудь был в России?"],["What brings you here?","Что тебя сюда привело?"],["What kind of music do you like?","Какую музыку ты любишь?"],["And you? What about you?","А ты? А как у тебя?"]],
+ v:"questions to ask when meeting someone new English", s:"Задайте вслух 10 вопросов воображаемому человеку и сами же на них ответьте за него.", wr:"Напишите 10 вопросов, которые хотели бы задать новому знакомому-иностранцу.",
+ live:"Задайте собеседнику 3 вопроса из сегодняшних. Отправьте их голосом, не текстом."},
+{t:"Хобби и интересы", g:"love / like / enjoy + глагол с -ing: I love dancing. I'm into… — «я увлекаюсь…», очень живое выражение.",
+ p:[["I'm really into yoga.","Я очень увлекаюсь йогой."],["I love watching movies.","Обожаю смотреть фильмы."],["I'm not a big fan of sports.","Я не большая фанатка спорта."],["My favorite series is Friends.","Мой любимый сериал «Друзья»."],["I've been doing it for two years.","Я занимаюсь этим два года."],["Have you seen it?","Ты это смотрел?"],["We have a lot in common!","У нас много общего!"],["That's so cool!","Это так круто!"]],
+ v:"talking about hobbies in English conversation", s:"Расскажите вслух о трёх своих увлечениях: что, как давно, почему нравится. Минимум 1 минута без остановки.", wr:"Напишите 6 предложений о своих хобби.",
+ live:"Найдите собеседника с похожими интересами и напишите ему: «I see you like…! Me too!»"},
+{t:"Small talk: как дела, погода, выходные", g:"Вопросы-хвостики: It's cold, isn't it? — «холодно, да?». Small talk — это не про информацию, а про дружелюбие.",
+ p:[["How's it going?","Как дела?"],["Not bad, thanks. And you?","Неплохо, спасибо. А у тебя?"],["How was your weekend?","Как прошли выходные?"],["Any plans for the weekend?","Есть планы на выходные?"],["It's so cold today, isn't it?","Сегодня так холодно, да?"],["What a beautiful day!","Какой прекрасный день!"],["Busy week?","Тяжёлая неделя?"],["Same here!","У меня так же!"]],
+ v:"small talk in English everyday conversation", s:"Проведите вслух 3 мини-разговора по 4 реплики: с соседом, с коллегой, с бариста.", wr:"Напишите, как прошли ваши последние выходные (5 предложений).",
+ live:"Начните разговор фразой «How was your weekend?» минимум с двумя людьми."},
+{t:"Комплименты и симпатия", g:"Естественные выражения: grab a coffee — «выпить кофе», hang out — «потусить, провести время». Комплимент лучше делать про улыбку, юмор, вкус, а не про внешность в целом.",
+ p:[["You have a great smile.","У тебя классная улыбка."],["I really like talking to you.","Мне очень нравится с тобой общаться."],["You're so funny!","Ты такой смешной!"],["Do you want to grab a coffee sometime?","Хочешь как-нибудь выпить кофе?"],["That sounds great!","Звучит отлично!"],["Can I get your number?","Можно твой номер?"],["Are you on Instagram?","Ты есть в Instagram?"],["I had a really good time.","Мне было очень хорошо."]],
+ v:"how to flirt in English phrases", s:"Скажите вслух 5 комплиментов и 3 способа предложить встретиться. Улыбайтесь, когда говорите: интонация сразу станет живее.", wr:"Напишите 3 варианта сообщения «мне понравилось общаться, давай встретимся».",
+ live:"Сделайте одному собеседнику искренний комплимент на английском."},
+{t:"Переписка и сообщения", g:"В переписке пишут коротко: lol (смеюсь), btw (кстати), tbh (честно говоря), u = you. Haha — норма. Эмодзи тоже.",
+ p:[["Hey! How's your day going?","Привет! Как проходит день?"],["Haha, that's so true!","Хаха, это точно!"],["Sorry for the late reply.","Извини, что поздно ответила."],["What are you up to?","Чем занимаешься?"],["I'd love to hear more about it.","С удовольствием послушаю подробнее."],["Let's talk later!","Давай поговорим позже!"],["Good night! Sweet dreams.","Спокойной ночи! Сладких снов."],["By the way, …","Кстати, …"]],
+ v:"texting abbreviations in English slang lol btw", s:"Прочитайте вслух свою последнюю переписку в Tandem/HelloTalk и придумайте 3 ответа поживее.", wr:"Напишите 5 первых сообщений-«открывашек», которыми можно начать переписку.",
+ live:"Поддержите переписку минимум с одним человеком 15 минут подряд."},
+{t:"Договориться о встрече и свидание", g:"Let's… — давай… Shall we…? — может, …? What time works for you? — во сколько тебе удобно? Пройдите тест недели 2.",
+ p:[["Are you free on Saturday?","Ты свободен в субботу?"],["What time works for you?","Во сколько тебе удобно?"],["Let's meet at 7 near the café.","Давай встретимся в 7 у кафе."],["I'm running a little late.","Я немного опаздываю."],["Shall we order?","Закажем?"],["Let's split the bill.","Давай поделим счёт."],["I'd like to see you again.","Я бы хотела увидеться снова."],["Text me when you get home.","Напиши, когда доберёшься домой."]],
+ v:"first date conversation in English", s:"Разыграйте свидание от сообщения «Are you free…?» до прощания. 3 минуты вслух, потом то же самое с ИИ.", wr:"Напишите переписку из 8 сообщений, где вы договариваетесь о встрече.",
+ live:"Пройдите тест недели 2. Предложите кому-нибудь из собеседников созвониться на 10 минут на этой неделе.", test:2},
+
+/* ---------- НЕДЕЛЯ 3 ---------- */
+{t:"Прошлое: что я делала", g:"Past Simple: go → went, see → saw, have → had, meet → met. В вопросах и отрицаниях появляется did, а глагол возвращается в начальную форму: Did you go? I didn't go.",
+ p:[["Yesterday I went to the park.","Вчера я ходила в парк."],["I watched a great movie last night.","Вчера вечером посмотрела классный фильм."],["What did you do yesterday?","Что ты делал вчера?"],["I didn't have time.","У меня не было времени."],["It was amazing!","Это было потрясающе!"],["When I was a child, I lived in a small town.","В детстве я жила в маленьком городе."],["I met my friends.","Я встретилась с друзьями."],["Did you have fun?","Тебе было весело?"]],
+ v:"past simple tense English speaking practice", s:"Расскажите вслух, что вы делали вчера с утра до вечера. Минимум 10 предложений в прошедшем времени.", wr:"Опишите лучший день прошлого года (8 предложений).",
+ live:"Созвонитесь или запишите голосовое на 1 минуту: «Let me tell you about my weekend…»"},
+{t:"Планы и мечты", g:"going to — уже решила. will — решаю сейчас или предполагаю. want to / I'd love to — хочу, мечтаю.",
+ p:[["I'm going to visit London next year.","В следующем году я собираюсь в Лондон."],["I want to move abroad.","Я хочу переехать за границу."],["My dream is to live by the sea.","Моя мечта — жить у моря."],["I'd love to learn to surf.","Я бы очень хотела научиться сёрфингу."],["I'm planning to change my job.","Я планирую сменить работу."],["Maybe I'll go to Spain.","Может, поеду в Испанию."],["What are your plans for the future?","Какие у тебя планы на будущее?"],["I hope so!","Надеюсь!"]],
+ v:"talking about future plans going to will English", s:"Расскажите вслух о своих планах на год и о мечте. 2 минуты без остановки, ошибки разрешены.", wr:"Напишите «Мои планы на следующий год» (8 предложений).",
+ live:"Спросите собеседника о мечтах: «What's your biggest dream?»"},
+{t:"Мнение: согласна и не согласна", g:"Мягкое несогласие звучит вежливее: «I see what you mean, but…» вместо резкого «No».",
+ p:[["I think that …","Я думаю, что …"],["In my opinion, …","По-моему, …"],["I totally agree.","Полностью согласна."],["I'm not sure about that.","Я не уверена насчёт этого."],["I see what you mean, but …","Понимаю, о чём ты, но …"],["That's a good point.","Хорошее замечание."],["It depends.","Зависит от ситуации."],["What do you think?","А ты что думаешь?"]],
+ v:"how to give your opinion in English agree disagree", s:"Выскажите мнение вслух по 3 темам: соцсети, жизнь в большом городе, онлайн-знакомства. По 1 минуте на тему.", wr:"Напишите мнение: «Лучше жить в большом городе или в маленьком?» (8 предложений).",
+ live:"Задайте собеседнику спорный вопрос и поспорьте вежливо."},
+{t:"Чувства и эмоции", g:"-ed — что чувствую я (I'm bored — мне скучно), -ing — какое что-то (It's boring — это скучно). Частая ошибка!",
+ p:[["I'm so excited!","Я в таком предвкушении!"],["I'm a bit nervous.","Я немного нервничаю."],["I feel tired today.","Я сегодня уставшая."],["That makes me happy.","Это меня радует."],["I was so embarrassed!","Мне было так неловко!"],["Don't worry, it's okay.","Не переживай, всё нормально."],["I'm proud of myself.","Я горжусь собой."],["How are you feeling?","Как ты себя чувствуешь?"]],
+ v:"feelings and emotions vocabulary English", s:"Расскажите о трёх ситуациях: когда было радостно, неловко и страшно. Используйте слова-эмоции.", wr:"Напишите о моменте, когда вы гордились собой.",
+ live:"Расскажите собеседнику, что чувствуете, когда говорите по-английски. Обычно в ответ услышите: «Me too!»"},
+{t:"Рассказываем истории", g:"Связки делают речь гладкой: first → then → after that → suddenly → in the end. С ними даже простые предложения звучат как рассказ.",
+ p:[["First, … Then, … After that, …","Сначала … Потом … После этого …"],["Suddenly, …","Вдруг …"],["In the end, …","В итоге …"],["You won't believe what happened!","Ты не поверишь, что случилось!"],["The funny thing is …","Самое смешное, что …"],["Long story short, …","Короче говоря, …"],["Anyway, …","В общем, …"],["So that's why …","Вот поэтому …"]],
+ v:"how to tell a story in English storytelling phrases", s:"Расскажите смешную или странную историю из жизни со всеми связками. Запишите и послушайте.", wr:"Напишите эту историю (10 предложений).",
+ live:"Расскажите свою историю собеседнику в звонке или голосовом."},
+{t:"Как поддержать разговор и не замолчать", g:"Если забыли слово, не замирайте: «How can I say it…», «It's like…», объясните другими словами. Это главный навык свободной речи.",
+ p:[["Really? Tell me more!","Правда? Расскажи подробнее!"],["That's interesting!","Интересно!"],["What happened next?","А что было дальше?"],["I know what you mean.","Понимаю тебя."],["Wait, let me think…","Подожди, дай подумать…"],["How can I say it… It's like…","Как бы это сказать… Это вроде…"],["Sorry, what I mean is …","Извини, я имею в виду …"],["Sounds fun!","Звучит весело!"]],
+ v:"English conversation fillers how to keep a conversation going", s:"Игра «объясни слово»: возьмите 10 русских слов (холодильник, свекровь, дача…) и объясните каждое по-английски, не зная перевода.", wr:"Объясните по-английски 5 русских слов, которых нет в английском (дача, тоска…).",
+ live:"Созвон 10+ минут. Цель — ни разу не перейти на русский или переводчик."},
+{t:"Повторение недели: живые выражения", g:"Пройдите тест недели 3. Эти слова делают речь естественной: actually, to be honest, by the way. Вставляйте их везде.",
+ p:[["Actually, …","Вообще-то …"],["To be honest, …","Честно говоря, …"],["By the way, …","Кстати, …"],["It's up to you.","Решай сам."],["I'm looking forward to it!","Жду с нетерпением!"],["Never mind.","Неважно, забудь."],["It's not a big deal.","Ничего страшного."],["Good luck!","Удачи!"]],
+ v:"English speaking practice intermediate natural expressions", s:"Монолог 2 минуты: «Моя неделя». Используйте прошлое время, мнение и хотя бы 3 связки.", wr:"Напишите письмо другу о своей неделе (10 предложений).",
+ live:"Пройдите тест недели 3. Созвонитесь на 15 минут.", test:3},
+
+/* ---------- НЕДЕЛЯ 4 ---------- */
+{t:"Переезд и аренда жилья", g:"I'm thinking about + -ing — «я подумываю о…». Bills — коммунальные платежи, rent — аренда, deposit — залог.",
+ p:[["I'm thinking about moving to Portugal.","Я подумываю о переезде в Португалию."],["I'm looking for a flat to rent.","Я ищу квартиру в аренду."],["How much is the rent per month?","Сколько аренда в месяц?"],["Are bills included?","Коммунальные включены?"],["What's the neighborhood like?","Какой здесь район?"],["I need to open a bank account.","Мне нужно открыть счёт в банке."],["How long does it take to get a visa?","Сколько времени делается виза?"],["It's a big step for me.","Это большой шаг для меня."]],
+ v:"renting an apartment English conversation", s:"Разыграйте звонок арендодателю: спросите цену, район, коммунальные, когда можно посмотреть.", wr:"Напишите письмо арендодателю с вопросами о квартире.",
+ live:"Спросите собеседника, где он живёт и как там с жильём."},
+{t:"Работа и собеседование", g:"Present Perfect: I have worked… — опыт, который важен сейчас. I worked… (Past Simple) — когда закончилось.",
+ p:[["I have experience in marketing.","У меня есть опыт в маркетинге."],["My strengths are …","Мои сильные стороны — …"],["I'm a fast learner.","Я быстро учусь."],["I worked as a manager for three years.","Я три года работала менеджером."],["I'm looking for a new challenge.","Я ищу новые задачи."],["Could you tell me more about the position?","Расскажете подробнее о вакансии?"],["I'm available from next month.","Могу выйти со следующего месяца."],["Thank you for your time.","Спасибо, что уделили время."]],
+ v:"job interview in English common questions answers", s:"Ответьте вслух на 3 вопроса: Tell me about yourself. Why do you want this job? What are your strengths?", wr:"Напишите ответ на «Tell me about yourself» для собеседования (8–10 предложений).",
+ live:"Спросите собеседника о его работе и расскажите о своей."},
+{t:"Путешествия и культура", g:"I've been to… — «я бывала в…» (опыт, без даты). Bucket list — список того, что хочешь сделать в жизни.",
+ p:[["I've been to Italy twice.","Я дважды была в Италии."],["What's the best place to visit here?","Что лучше всего посмотреть здесь?"],["Is it safe to walk here at night?","Здесь безопасно гулять ночью?"],["What's a typical local dish?","Какое здесь типичное блюдо?"],["In Russia we usually …","В России мы обычно …"],["That's very different from my country.","Это сильно отличается от моей страны."],["I'd recommend …","Я бы посоветовала …"],["It's on my bucket list.","Это в моём списке мечт."]],
+ v:"talking about travel experiences in English", s:"Расскажите о лучшей поездке и о стране мечты. 2 минуты.", wr:"Напишите иностранцу 5 советов, что посмотреть в вашем городе.",
+ live:"Обменяйтесь с собеседником традициями: как у вас празднуют Новый год?"},
+{t:"У врача и здоровье", g:"I've had a fever since yesterday — «у меня температура со вчерашнего дня» (длится до сих пор → Present Perfect + since).",
+ p:[["I'd like to make an appointment.","Я хотела бы записаться на приём."],["I have a headache.","У меня болит голова."],["I've had a fever since yesterday.","У меня температура со вчерашнего дня."],["I'm allergic to penicillin.","У меня аллергия на пенициллин."],["It hurts here.","Болит вот здесь."],["How often should I take this?","Как часто это принимать?"],["Do I need a prescription?","Нужен рецепт?"],["I feel much better now.","Мне уже гораздо лучше."]],
+ v:"at the doctor English conversation", s:"Разыграйте приём у врача: запись, жалобы, вопросы о лекарстве.", wr:"Напишите сообщение коллеге, что заболели и не придёте.",
+ live:"Созвон 15–20 минут на любую тему."},
+{t:"Сравнения и предпочтения", g:"Короткие слова: cheap → cheaper → the cheapest. Длинные: expensive → more expensive → the most expensive. I'd rather… — я бы лучше…",
+ p:[["I prefer tea to coffee.","Я предпочитаю чай кофе."],["This one is better than that one.","Этот лучше, чем тот."],["It's the best place I've ever been to.","Это лучшее место, где я бывала."],["It's not as expensive as I thought.","Это не так дорого, как я думала."],["I'd rather stay at home tonight.","Я бы лучше осталась сегодня дома."],["Both are good, but …","Оба хорошие, но …"],["The more I practice, the easier it gets.","Чем больше практикуюсь, тем легче."],["Which one would you choose?","Что бы ты выбрал?"]],
+ v:"comparatives and superlatives English speaking", s:"Сравните вслух: Москва и другой город, кошки и собаки, лето и зима. По 1 минуте.", wr:"Сравните две страны, куда хотели бы переехать (10 предложений).",
+ live:"Попросите собеседника сравнить его страну с соседней."},
+{t:"Глубокие темы: ценности и жизнь", g:"If I could…, I would… — «если бы я могла, я бы…». Отлично подходит для мечтаний и глубоких разговоров.",
+ p:[["What's important to you in life?","Что для тебя важно в жизни?"],["For me, family comes first.","Для меня на первом месте семья."],["If I could live anywhere, I would choose Spain.","Если бы могла жить где угодно, выбрала бы Испанию."],["I believe that …","Я верю, что …"],["I've changed a lot in the past few years.","Я сильно изменилась за последние годы."],["What makes you happy?","Что делает тебя счастливым?"],["I'm still figuring it out.","Я всё ещё в поиске ответа."],["That's a deep question!","Это глубокий вопрос!"]],
+ v:"deep conversation questions English speaking practice", s:"Ответьте вслух на 3 вопроса: что делает вас счастливой, где хотите жить, чему научились за год.", wr:"Напишите эссе «Что для меня важно» (12 предложений).",
+ live:"Задайте собеседнику один «глубокий» вопрос из сегодняшних."},
+{t:"Финал: мой разговорный английский", g:"Финальный тест + запись монолога на 3 минуты. Сравните с записью 8-го дня, разница вас удивит. Дальше: продолжайте карточки и звонки, переходите к уровню B1.",
+ p:[["I've been learning English for a month.","Я учу английский уже месяц."],["I can speak much more confidently now.","Теперь я говорю гораздо увереннее."],["I still make mistakes, but that's okay.","Я ещё ошибаюсь, но это нормально."],["My next goal is to reach B1.","Моя следующая цель — уровень B1."],["I'm not afraid to speak anymore.","Я больше не боюсь говорить."],["Practice makes perfect.","Практика ведёт к совершенству."],["Thanks for chatting with me!","Спасибо за разговор!"],["Let's keep in touch!","Давай оставаться на связи!"]],
+ v:"how to go from A2 to B1 English speaking", s:"Расскажите о себе 3 минуты: в «Разговоре с ИИ» выберите «Финал» и отвечайте голосом. Напишите новый рассказ во вкладке «Мой рассказ» и сравните с рассказом 8-го дня.", wr:"Напишите письмо себе через месяц: чего добились и что дальше.",
+ live:"Пройдите финальный тест. Созвонитесь и скажите: «It's my 28th day of English!»", test:4}
+];
+
+const RESOURCES = [
+ {sec:"Живое общение с иностранцами (бесплатно)", items:[
+  {n:"Tandem", u:"https://www.tandem.net", d:"Языковой обмен: вы помогаете с русским, вам — с английским. Текст, голосовые, звонки. Основное бесплатно."},
+  {n:"HelloTalk", u:"https://www.hellotalk.com", d:"То же, плюс собеседники исправляют ваши ошибки прямо в сообщениях. Основное бесплатно."}
+ ]},
+ {sec:"Видео (YouTube, бесплатно, включайте английские субтитры)", items:[
+  {n:"Bob the Canadian", u:"https://www.youtube.com/results?search_query=Bob+the+Canadian+English", d:"Говорит медленно и понятно. Идеально для A2."},
+  {n:"English with Lucy", u:"https://www.youtube.com/results?search_query=English+with+Lucy", d:"Фразы, произношение, британский английский."},
+  {n:"Easy English", u:"https://www.youtube.com/results?search_query=Easy+English+street+interviews", d:"Уличные интервью с двойными субтитрами: живая речь обычных людей."},
+  {n:"BBC Learning English", u:"https://www.youtube.com/results?search_query=BBC+Learning+English+6+minute+English", d:"«6 Minute English» — короткие выпуски на интересные темы."},
+  {n:"Rachel's English", u:"https://www.youtube.com/results?search_query=Rachel%27s+English+pronunciation", d:"Американское произношение по косточкам."},
+  {n:"Speak English With Vanessa", u:"https://www.youtube.com/results?search_query=Speak+English+With+Vanessa", d:"Разговорный американский английский."}
+ ]},
+ {sec:"Произношение и письмо", items:[
+  {n:"YouGlish", u:"https://youglish.com", d:"Введите слово — увидите, как его произносят в сотнях реальных видео."},
+  {n:"Write & Improve (Cambridge)", u:"https://writeandimprove.com", d:"Бесплатно проверяет ваши тексты и показывает ошибки. Вставляйте туда задания из блока «Письмо»."},
+  {n:"ELSA Speak", u:"https://elsaspeak.com", d:"Приложение-тренер произношения с ИИ. Есть бесплатная часть; полная версия платная, по желанию."}
+ ]},
+ {sec:"Учебники и уроки (бесплатно)", items:[
+  {n:"British Council — LearnEnglish", u:"https://learnenglish.britishcouncil.org", d:"Бесплатные уроки по уровням: грамматика, слова, аудио и видео с заданиями. Выбирайте A2, потом B1."},
+  {n:"BBC Learning English", u:"https://www.bbc.co.uk/learningenglish", d:"Курсы для начинающих, «6 Minute English», грамматика и произношение с упражнениями."},
+  {n:"Oxford Online English", u:"https://www.oxfordonlineenglish.com", d:"Бесплатные видеоуроки разговорного английского с текстом урока."},
+  {n:"English Grammar in Use (Raymond Murphy)", u:"https://www.google.com/search?q=English+Grammar+in+Use+Murphy+elementary", d:"Самый известный учебник грамматики: слева правило, справа упражнения. Бумажная книга платная, по желанию. Для вас — синяя Elementary или красная Intermediate."},
+  {n:"Anki", u:"https://apps.ankiweb.net", d:"Если захочется больше карточек: бесплатное приложение с интервальным повторением."}
+ ]},
+ {sec:"Если захочется платного (по желанию, в рамках бюджета)", items:[
+  {n:"Preply", u:"https://preply.com", d:"Репетиторы разговорного английского. Можно найти недорогих и взять пробный урок."},
+  {n:"italki", u:"https://www.italki.com", d:"То же самое: уроки-разговоры с преподавателями и носителями."}
+ ]}
+];
+
+
+
+/* ================== КАРТИНКИ ================== */
+const ART={
+1:`<svg viewBox="0 0 160 120" role="img" aria-label="Кафе"><rect width="160" height="120" rx="18" fill="#ffe8de"/><rect x="18" y="16" width="70" height="22" rx="6" fill="#ff7a59"/><text x="53" y="32" font-size="13" font-weight="800" fill="#fff" text-anchor="middle" font-family="Nunito,sans-serif">CAFÉ</text><rect x="30" y="78" width="100" height="8" rx="4" fill="#a8745a"/><rect x="76" y="86" width="8" height="26" fill="#a8745a"/><path d="M58 56h34v14a12 12 0 0 1-12 12h-10a12 12 0 0 1-12-12z" fill="#fff" stroke="#3a2e39" stroke-width="3"/><path d="M92 60h6a6 6 0 0 1 0 12h-6" fill="none" stroke="#3a2e39" stroke-width="3"/><path d="M68 50c-4-6 4-8 0-14M80 50c-4-6 4-8 0-14" stroke="#f6a531" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="128" cy="30" r="12" fill="#ffd166"/><rect x="108" y="56" width="20" height="16" rx="3" fill="#3aa676"/><path d="M112 56c0-8 12-8 12 0" fill="none" stroke="#3aa676" stroke-width="3"/></svg>`,
+2:`<svg viewBox="0 0 160 120" role="img" aria-label="Знакомство"><rect width="160" height="120" rx="18" fill="#f3e8ff"/><circle cx="50" cy="58" r="16" fill="#ffd6c2"/><path d="M34 56c0-14 32-14 32 0c0-10-6-18-16-18s-16 8-16 18z" fill="#6b3f2a"/><rect x="34" y="74" width="32" height="34" rx="12" fill="#ff7a59"/><circle cx="110" cy="58" r="16" fill="#f1c7a8"/><path d="M95 52c2-10 28-10 30 0" fill="#2f2a3a"/><rect x="94" y="74" width="32" height="34" rx="12" fill="#5b7cfa"/><path d="M80 34c-6-8-18 0-10 8l10 9 10-9c8-8-4-16-10-8z" fill="#ff5d8f"/><rect x="14" y="14" width="40" height="18" rx="9" fill="#fff"/><text x="34" y="27" font-size="10" font-weight="800" text-anchor="middle" fill="#3a2e39" font-family="Nunito,sans-serif">Hi!</text><rect x="106" y="14" width="44" height="18" rx="9" fill="#fff"/><text x="128" y="27" font-size="10" font-weight="800" text-anchor="middle" fill="#3a2e39" font-family="Nunito,sans-serif">Hello!</text></svg>`,
+3:`<svg viewBox="0 0 160 120" role="img" aria-label="Разговор"><rect width="160" height="120" rx="18" fill="#ddf5ec"/><path d="M20 24h70a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10H44l-14 12v-12h-10a10 10 0 0 1-10-10V34a10 10 0 0 1 10-10z" fill="#fff"/><rect x="24" y="36" width="56" height="6" rx="3" fill="#3aa676"/><rect x="24" y="48" width="40" height="6" rx="3" fill="#bde8d4"/><path d="M140 50H82a10 10 0 0 0-10 10v18a10 10 0 0 0 10 10h36l14 12V88h8a10 10 0 0 0 10-10V60a10 10 0 0 0-10-10z" fill="#ff7a59"/><rect x="82" y="62" width="50" height="6" rx="3" fill="#fff"/><rect x="82" y="74" width="34" height="6" rx="3" fill="#ffd0c2"/><circle cx="132" cy="24" r="10" fill="#ffd166"/><path d="M132 10v-4M146 24h4M142 14l3-3" stroke="#f6a531" stroke-width="3" stroke-linecap="round"/></svg>`,
+4:`<svg viewBox="0 0 160 120" role="img" aria-label="Переезд"><rect width="160" height="120" rx="18" fill="#fff1c9"/><circle cx="126" cy="28" r="14" fill="#ffd166"/><path d="M16 40l52 10 30-16c6-3 12 3 8 8L84 58l-6 26-8 2-2-22-26 10-4 10-6 1 0-16-24-12z" fill="#5b7cfa"/><rect x="20" y="78" width="40" height="30" rx="6" fill="#ff7a59"/><rect x="32" y="72" width="16" height="8" rx="3" fill="none" stroke="#3a2e39" stroke-width="3"/><path d="M90 108V80l22-18 22 18v28z" fill="#fff" stroke="#3a2e39" stroke-width="3"/><rect x="106" y="88" width="12" height="20" fill="#3aa676"/></svg>`
+};
+const EMMA=`<svg viewBox="0 0 64 64" class="ava" role="img" aria-label="Эмма"><circle cx="32" cy="32" r="32" fill="#ffd0c2"/><path d="M12 34c0-18 10-26 20-26s20 8 20 26v16H12z" fill="#7a4a35"/><circle cx="32" cy="34" r="15" fill="#ffe0cc"/><path d="M17 30c4-10 26-12 30 0c-6-6-24-6-30 0z" fill="#7a4a35"/><circle cx="26" cy="34" r="4.5" fill="none" stroke="#3a2e39" stroke-width="2"/><circle cx="38" cy="34" r="4.5" fill="none" stroke="#3a2e39" stroke-width="2"/><path d="M30.5 34h3" stroke="#3a2e39" stroke-width="2"/><circle cx="26" cy="34" r="1.6" fill="#3a2e39"/><circle cx="38" cy="34" r="1.6" fill="#3a2e39"/><path d="M27 41c3 3 7 3 10 0" stroke="#d1495b" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="21" cy="40" r="2.5" fill="#ffb3a1"/><circle cx="43" cy="40" r="2.5" fill="#ffb3a1"/><path d="M14 64c2-10 10-14 18-14s16 4 18 14z" fill="#ff7a59"/></svg>`;
+
+/* ================== ВОЗМОЖНОСТИ CLAUDE ================== */
+function cuse(n){try{return (window.claude&&window.claude.use)?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null);}catch(e){return Promise.resolve(null);}}
+let TTS=null,DICT=null,SAMPLE=null;
+function makeSR(){const C=window.SpeechRecognition||window.webkitSpeechRecognition;if(!C)return null;let r=null;const fin=[],par=[],st=[];
+  return {onFinal(f){fin.push(f);},onPartial(f){par.push(f);},onState(f){st.push(f);},
+   start(){return new Promise((res,rej)=>{try{if(r){try{r.abort();}catch(e){}}r=new C();r.lang="en-US";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+     r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;(e.results[i].isFinal?fin:par).forEach(f=>f({text:t}));}};
+     r.onstart=()=>{st.forEach(f=>f({state:"listening"}));res();};
+     r.onend=()=>{st.forEach(f=>f({state:"idle",reason:"stopped"}));r=null;};
+     r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")rej({code:"not_granted"});else rej({code:e.error});};
+     r.start();}catch(e){rej(e);}});},
+   stop(){try{if(r)r.stop();}catch(e){}return Promise.resolve();}};}
+let dictFinal=null,dictPartial=null,dictState=null;
+
+/* ================== ХРАНЕНИЕ ================== */
+const KEY="eng28_v2";
+const START_DEFAULT="2026-12-14";
+function blank(){return {start:START_DEFAULT,done:{},writing:{},cards:{},custom:[],tests:{},activeDays:[],viewDay:null,story:{},updated:0};}
+let S=blank();
+try{const l=JSON.parse(localStorage.getItem(KEY)||"null");if(l)S=Object.assign(blank(),l);}catch(e){}
+let dbRef=null,saveTimer=null;
+let gReady=false;
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+  if(dbRef){clearTimeout(saveTimer);saveTimer=setTimeout(pushRemote,800);}}
+async function pushRemote(){if(!dbRef)return;try{await dbRef.set({json:JSON.stringify(S),updated:S.updated});setSync("✓ сохранено в аккаунте");}catch(e){setSync("не удалось сохранить в аккаунте");}}
+function setSync(t){const e=document.getElementById("sync");if(e)e.textContent=t;}
+async function initDb(){
+  const [u,db]=await Promise.all([cuse("user"),cuse("db")]);
+  if(!u||!db){setSync("прогресс хранится в этом браузере · перенести на телефон можно в Настройках");return;}
+  try{
+    const id=await u.id();const ref=db.doc("data/users/"+id+"/main");
+    const snap=await Promise.race([ref.get(),new Promise((_,rj)=>setTimeout(()=>rj("timeout"),10000))]);
+    dbRef=ref;
+    if(snap.exists){const r=snap.data();let remote=null;try{remote=JSON.parse(r.json);}catch(e){}
+      if(remote&&(remote.updated||0)>(S.updated||0)){S=Object.assign(blank(),remote);gInit();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}render();setSync("✓ прогресс загружен из аккаунта");return;}
+      if((S.updated||0)>(r.updated||0)&&!(snap.metadata&&snap.metadata.fromCache))pushRemote();
+      setSync("✓ прогресс синхронизирован");
+    }else{if(S.updated&&!(snap.metadata&&snap.metadata.fromCache))pushRemote();setSync("✓ прогресс будет сохраняться в аккаунте");}
+  }catch(e){setSync("прогресс хранится в этом браузере");}
+}
+function todayStr(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dayDiff(a,b){return Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);}
+function curDay(){return Math.min(28,Math.max(1,dayDiff(S.start,todayStr())+1));}
+function markActive(){const t=todayStr();if(!S.activeDays.includes(t)){S.activeDays.push(t);save();renderStats();}}
+function streak(){let s=0,d=new Date();const set=new Set(S.activeDays);
+  if(!set.has(todayStr(d))){d.setDate(d.getDate()-1);}
+  while(set.has(todayStr(d))){s++;d.setDate(d.getDate()-1);}return s;}
+
+const BLOCKS=[
+ {id:"cards",t:"🃏 Карточки: повторение",min:15},
+ {id:"phr",t:"🗣 Фразы дня: слушаю и повторяю",min:20},
+ {id:"video",t:"📺 Видео с субтитрами",min:25},
+ {id:"speak",t:"🎙 Говорю вслух + разговор с ИИ",min:20},
+ {id:"write",t:"✍️ Письмо",min:15},
+ {id:"live",t:"🌍 Живая практика с иностранцами",min:20},
+ {id:"quiz",t:"✅ Мини-тест дня",min:5}
+];
+function isDone(d,b){return !!(S.done[d]&&S.done[d][b]);}
+function setDone(d,b,v){S.done[d]=S.done[d]||{};const was=!!S.done[d][b];S.done[d][b]=v;if(v)markActive();
+  if(v&&!was){bump("blocks");addXP(10,"блок");if(dayPct(d)===100&&!S.dayBonus[d]){S.dayBonus[d]=1;setTimeout(()=>{addXP(30,"день закрыт");celebrate("🎉 День "+d+" закрыт!","+30 XP бонус. Эмма в восторге!");},700);}}
+  if(!v&&was)addXP(-10);
+  save();renderStats();}
+function dayPct(d){return Math.round(BLOCKS.filter(b=>isDone(d,b.id)).length/BLOCKS.length*100);}
+function totalMin(){let m=0;for(const d in S.done)for(const b of BLOCKS)if(S.done[d][b.id])m+=b.min;return m;}
+
+/* ================== ИГРА ================== */
+const LEVELS=[[0,"Новичок","🌱"],[100,"Турист","🎒"],[250,"Смелая","🦁"],[450,"Собеседница","💬"],[700,"Путешественница","✈️"],[1000,"Почти свободно","🚀"],[1400,"Свободно говорю","🌟"],[1900,"Легенда английского","👑"]];
+const ACH=[
+ {id:"first",t:"Первый шаг",d:"Закрыть первый блок",e:"👣"},
+ {id:"day",t:"День позади",d:"Закрыть все 7 блоков одного дня",e:"✅"},
+ {id:"s3",t:"Огонёк",d:"3 дня подряд",e:"🔥"},
+ {id:"s7",t:"Неделя огня",d:"7 дней подряд",e:"🔥🔥"},
+ {id:"s14",t:"Несгибаемая",d:"14 дней подряд",e:"💪"},
+ {id:"c50",t:"Карточный игрок",d:"Повторить 50 карточек",e:"🃏"},
+ {id:"c300",t:"Память слона",d:"Повторить 300 карточек",e:"🐘"},
+ {id:"ai10",t:"Первый разговор",d:"Поговорить с ИИ 3 раза",e:"🗨️"},
+ {id:"ai100",t:"Болтушка",d:"Поговорить с ИИ 15 раз",e:"🎙️"},
+ {id:"w1",t:"Писательница",d:"Написать 5 текстов от 40 слов",e:"✍️"},
+ {id:"rec10",t:"Звезда эфира",d:"Записать свой голос 10 раз",e:"🎧"},
+ {id:"pron50",t:"Чистое произношение",d:"50 проверок произношения",e:"👄"},
+ {id:"t70",t:"Отличница",d:"Тест недели на 70%+",e:"🏅"},
+ {id:"tall",t:"Экзамен сдан",d:"Все 4 теста на 70%+",e:"🎓"},
+ {id:"q10",t:"Охотница за заданиями",d:"Выполнить 10 заданий дня",e:"🎯"},
+ {id:"full28",t:"28 дней!",d:"Закрыть день 28",e:"🏆"}
+];
+const QUESTS=[
+ {id:"cards",t:"Повторить 20 карточек",need:20,xp:25},
+ {id:"talk",t:"Поговорить с ИИ 10 минут",need:1,xp:30},
+ {id:"quiz",t:"Пройти любой тест на 80%+",need:1,xp:25},
+ {id:"blocks",t:"Закрыть 4 блока дня",need:4,xp:25},
+ {id:"write",t:"Написать текст от 40 слов",need:1,xp:20},
+ {id:"listen",t:"Прослушать 15 фраз",need:15,xp:15},
+ {id:"cards2",t:"Повторить 40 карточек",need:40,xp:40,k:"cards"},
+ {id:"rec",t:"Записать свой голос 2 раза",need:2,xp:20},
+ {id:"pron",t:"Проверить произношение 10 фраз",need:10,xp:25,mic:1}
+];
+function gInit(){if(S.xp==null){S.xp=0;for(const d in S.done)for(const b in S.done[d])if(S.done[d][b])S.xp+=10;}
+  S.ach=S.ach||{};S.q=S.q||{};S.qdone=S.qdone||{};S.tot=S.tot||{};S.dayBonus=S.dayBonus||{};S.teacher=S.teacher||{};}
+function lvlIdx(x){let i=0;LEVELS.forEach((l,k)=>{if(x>=l[0])i=k;});return i;}
+function addXP(n,why){if(!n)return;const before=lvlIdx(S.xp);S.xp=Math.max(0,(S.xp||0)+n);
+  if(n>0)alertMsg("+"+n+" XP"+(why?" · "+why:""));
+  const after=lvlIdx(S.xp);if(after>before)setTimeout(()=>celebrate(LEVELS[after][2]+" Новый уровень: "+LEVELS[after][1]+"!","Эмма гордится тобой. Так держать!"),900);
+  checkAch();save();renderStats();}
+function bump(k,n=1){const t=todayStr();S.q[t]=S.q[t]||{};S.q[t][k]=(S.q[t][k]||0)+n;S.tot[k]=(S.tot[k]||0)+n;checkQuests();checkAch();save();}
+function hashStr(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h);}
+function todayQuests(){const t=todayStr();const h=hashStr(t);const pool=QUESTS.filter(q=>!q.mic||DICT);const out=[];let x=h;
+  while(out.length<3){const q=pool.splice(x%pool.length,1)[0];if(!out.some(o=>(o.k||o.id)===(q.k||q.id)))out.push(q);x=Math.floor(x/7)+13;}return out;}
+function qProg(q){const t=todayStr();return Math.min(q.need,(S.q[t]||{})[q.k||q.id]||0);}
+function checkQuests(){const t=todayStr();todayQuests().forEach(q=>{const key=t+":"+q.id;if(!S.qdone[key]&&qProg(q)>=q.need){S.qdone[key]=1;S.tot.quests=(S.tot.quests||0)+1;
+  setTimeout(()=>{addXP(q.xp,"задание «"+q.t+"»");},300);}});}
+function unlock(id){if(S.ach[id])return;S.ach[id]=todayStr();const a=ACH.find(x=>x.id===id);save();
+  setTimeout(()=>celebrate(a.e+" Награда: "+a.t,a.d),400);}
+function checkAch(){const T=S.tot||{};const st=streak();
+  if(Object.values(S.done).some(o=>Object.values(o).some(Boolean)))unlock("first");
+  if(Object.keys(S.done).some(d=>dayPct(+d)===100))unlock("day");
+  if(st>=3)unlock("s3");if(st>=7)unlock("s7");if(st>=14)unlock("s14");
+  if((T.cards||0)>=50)unlock("c50");if((T.cards||0)>=300)unlock("c300");
+  if((T.talk||0)>=3)unlock("ai10");if((T.talk||0)>=15)unlock("ai100");if((T.rec||0)>=10)unlock("rec10");if((T.pron||0)>=50)unlock("pron50");
+  if((T.write||0)>=5)unlock("w1");
+  const ts=[1,2,3,4].map(n=>S.tests["w"+n]||0);if(ts.some(x=>x>=70))unlock("t70");if(ts.every(x=>x>=70))unlock("tall");
+  if((T.quests||0)>=10)unlock("q10");if(dayPct(28)===100)unlock("full28");}
+function celebrate(title,sub){const o=document.createElement("div");o.className="celebrate";
+  o.innerHTML=`<div class="cbox"><div class="ct"></div><div class="cs"></div><button class="btn primary">Ура!</button></div>`;
+  o.querySelector(".ct").textContent=title;o.querySelector(".cs").textContent=sub||"";o.querySelector("button").onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove();};
+  document.body.appendChild(o);}
+function daysSinceActive(){const a=S.activeDays.filter(x=>x<todayStr()).sort();if(!a.length)return null;return dayDiff(a[a.length-1],todayStr());}
+
+/* ---------- УЧИТЕЛЬ ЭММА ---------- */
+function pick(a,seed){return a[seed%a.length];}
+function teacherFallback(){const gap=daysSinceActive();const st=streak();const d=curDay();const D=DAYS[d-1];const seed=hashStr(todayStr());
+  const ph=D.p[seed%D.p.length];const phrase=` Фраза дня: «${ph[0]}» (${ph[1]}).`;
+  const h=new Date().getHours();const hi=h<12?"Доброе утро!":h<18?"Привет!":"Добрый вечер!";
+  const todayDone=dayPct(d);const li=lvlIdx(S.xp||0);const nx=LEVELS[li+1];
+  if(todayDone===100)return pick([`Ты закрыла день ${d}! 🎉 Я тобой горжусь. Завтра новая тема, а сегодня можно просто отдохнуть или поболтать с иностранцем для удовольствия.`,`День ${d} готов, ура! 🥳 Ты делаешь то, что большинство только обещает себе. See you tomorrow! (Увидимся завтра!)`],seed);
+  if(todayDone>0)return pick([`${hi} Уже ${todayDone}% дня, отличный темп! 💪 Осталось чуть-чуть, давай закроем ещё один блок прямо сейчас.`,`Ты уже начала, это самое сложное! ✨ Ещё пара блоков, и день закрыт.${nx?` До уровня «${nx[1]}» всего ${nx[0]-S.xp} XP.`:""}`],seed)+phrase;
+  if(S.activeDays.length===0)return "Привет! Я Эмма, твой учитель. 👋 Сегодня всё просто: начни с фраз дня и скажи их вслух. Первые очки уже ждут! Let's go! (Поехали!)";
+  if(gap!=null&&gap>=2)return pick([`Эй, я скучала! 🥺 Тебя не было ${gap} дн. Ничего страшного, новая серия начинается прямо сейчас. Давай хотя бы 20 минут: фразы дня и карточки. Deal? (Договорились?)`,`${hi} ${gap} дн. без английского, но это не беда, это просто пауза. 🌱 Открой фразы дня и скажи вслух первые три. Это займёт 5 минут, обещаю.`,`Я тут, жду тебя! 💛 Не ругай себя за пропуск, просто начни с самого лёгкого блока. Every day is a new start. (Каждый день — новое начало.)`],seed);
+  if(st>=3)return pick([`${st} дн. подряд! 🔥 Ты реально молодец. Сегодня день ${d}, держим серию. Задания дня принесут бонусные очки.`,`${hi} Серия ${st} дн. — огонь! 🔥 Не дай ей погаснуть: начни с карточек, это 15 минут.`,`Смотри, ${st} дня подряд! 🌟 Так и становятся людьми, которые свободно говорят. Сегодня тема «${D.t}».`],seed)+phrase;
+  return pick([`${hi} День ${d}. 💛 Маленькими шагами к свободному английскому. Начни с блока, который кажется самым лёгким.`,`${hi} Сегодня тема «${D.t}». ☕ Налей чай и начни с фраз дня: послушай и повтори каждую вслух.`,`${hi} Вчера ты была молодец, сегодня будешь ещё лучше. 😉 Первый шаг — 3 фразы дня вслух.`],seed)+phrase;}
+async function teacherMsg(el,force){
+  const t=todayStr();
+  if(S.teacher.date===t&&S.teacher.text&&!force){el.textContent=S.teacher.text;return;}
+  el.textContent=teacherFallback();
+  if(!SAMPLE||window.__tBusy)return;window.__tBusy=1;
+  const d=curDay(),D=DAYS[d-1],li=lvlIdx(S.xp);const yest=new Date();yest.setDate(yest.getDate()-1);
+  const yd=Object.keys(S.done).length?dayPct(Math.max(1,d-1)):0;
+  const facts=`Сегодня день ${d} из 28, тема «${D.t}». Серия: ${streak()} дн. подряд. Дней без занятий перед сегодня: ${daysSinceActive()??"это первый день"}. Очки: ${S.xp} XP, уровень «${LEVELS[li][1]}»${li<LEVELS.length-1?`, до следующего ${LEVELS[li+1][0]-S.xp} XP`:""}. Вчерашний день выполнен на ${yd}%. Задания сегодня: ${todayQuests().map(q=>q.t).join("; ")}. Наград получено: ${Object.keys(S.ach).length} из ${ACH.length}. Сегодня уже занималась: ${S.activeDays.includes(t)?"да":"нет"}.`;
+  const prompt=`Ты Эмма — тёплый, весёлый и чуть озорной учитель английского. Твоя ученица — русскоязычная девушка уровня A2, хочет заговорить свободно, познакомиться с иностранцами и переехать. Она сама говорит, что ленивая, и просила превратить учёбу в игру и следить за её мотивацией.
+Факты: ${facts}
+Напиши ей сообщение на сегодня: 2–3 коротких предложения по-русски, обращайся на «ты». Отреагируй на факты (похвали серию или по-доброму, без стыда, позови вернуться после пропуска), предложи один конкретный маленький первый шаг на сегодня и вставь одну короткую английскую фразу по теме дня с переводом в скобках. Можно 1–2 эмодзи. Без Markdown, без кавычек вокруг ответа.`;
+  try{const r=await SAMPLE(prompt,{modelTier:"quick"});const txt=r.text.trim();if(txt){S.teacher={date:t,text:txt};save();const e2=document.getElementById("tmsg");if(e2)e2.textContent=txt;}}catch(e){}
+  window.__tBusy=0;
+}
+function teacherCard(){
+  const qs=todayQuests();const li=lvlIdx(S.xp);const nx=LEVELS[li+1];const pct=nx?Math.round((S.xp-LEVELS[li][0])/(nx[0]-LEVELS[li][0])*100):100;
+  return `<div class="card teacher"><div class="row" style="align-items:flex-start;flex-wrap:nowrap">${EMMA}<div style="flex:1"><div class="small muted">Эмма, твой учитель</div><div id="tmsg" class="tmsg"></div></div></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${LEVELS[li][2]} ${LEVELS[li][1]} · ${S.xp} XP</h3><span class="small muted">${nx?"до «"+nx[1]+"» "+(nx[0]-S.xp)+" XP":"максимальный уровень!"}</span></div>
+  <div class="progress xp" style="margin:8px 0 14px"><div style="width:${pct}%"></div></div>
+  <h3>🎯 Задания дня</h3>${qs.map(q=>{const p=qProg(q),ok=S.qdone[todayStr()+":"+q.id];return `<div class="quest ${ok?"ok":""}"><div class="row" style="justify-content:space-between"><span>${ok?"✅":"⬜"} ${q.t}</span><span class="small muted">${p}/${q.need} · +${q.xp} XP</span></div><div class="progress thin"><div style="width:${Math.round(p/q.need*100)}%"></div></div></div>`;}).join("")}
+  <p class="small muted" style="margin-bottom:0">Очки: блок дня +10, весь день +30, карточка +2, разговор с ИИ +20, запись голоса +5, текст от 40 слов +10, тест недели 70%+ +50.</p></div>`;}
+
+/* ---------- НАГРАДЫ ---------- */
+function renderRewards(){const li=lvlIdx(S.xp);
+  main.innerHTML=`<div class="card"><h2>${LEVELS[li][2]} ${LEVELS[li][1]}</h2><p class="muted">${S.xp} XP · серия ${streak()} дн. · заданий выполнено: ${S.tot.quests||0}</p>
+  <h3>Уровни</h3>${LEVELS.map((l,i)=>`<div class="row res-item" style="${i===li?"font-weight:700":i>li?"opacity:.5":""}"><span style="width:2em">${l[2]}</span><span style="flex:1">${l[1]}</span><span class="small muted">${l[0]} XP</span></div>`).join("")}</div>
+  <div class="card"><h3>Награды: ${Object.keys(S.ach).length} из ${ACH.length}</h3><div class="grid">${ACH.map(a=>`<div class="day ach ${S.ach[a.id]?"full":"locked"}"><div style="font-size:26px">${S.ach[a.id]?a.e:"🔒"}</div><b>${a.t}</b><div class="small muted">${a.d}</div></div>`).join("")}</div></div>`;}
+
+
+/* ================== ОЗВУЧКА ================== */
+let enVoice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();enVoice=vs.find(v=>/en-US/.test(v.lang)&&/Samantha|Google US|Ava|Allison/.test(v.name))||vs.find(v=>/en-US/.test(v.lang))||vs.find(v=>/^en/.test(v.lang))||null;}catch(e){}}
+const HAS_SS=("speechSynthesis" in window);
+if(HAS_SS){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}}
+function say(text,rate){
+  text=String(text||"").replace(/…/g,"...").slice(0,1900);if(!text.trim())return;
+  if(HAS_SS&&enVoice){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.voice=enVoice;u.rate=rate||0.9;speechSynthesis.speak(u);return;}catch(e){}}
+  if(TTS){TTS.speak(text,{language:"en",rate:Math.max(0.7,rate||0.9)}).catch(()=>{});return;}
+  if(HAS_SS){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate||0.9;speechSynthesis.speak(u);return;}catch(e){}}
+  alertMsg("Озвучка недоступна в этом браузере.");}
+function stopSay(){try{if(HAS_SS)speechSynthesis.cancel();}catch(e){}try{if(TTS)TTS.stop();}catch(e){}}
+
+/* ================== ДИКТОВКА ================== */
+function norm(s){return s.toLowerCase().replace(/[«»"“”.,!?…:;—-]/g," ").replace(/’/g,"'").replace(/\s+/g," ").trim();}
+function similarity(a,b){const A=norm(a).split(" "),B=norm(b).split(" ");const set=new Set(B);let hit=0;A.forEach(w=>{if(set.has(w))hit++;});return A.length?hit/A.length:0;}
+function noMic(out){out.textContent="Проверка микрофоном работает в Chrome и Safari. Здесь просто повторяйте за диктором 3 раза вслух.";}
+function checkPron(target,out){
+  if(!DICT){noMic(out);return;}
+  let heard="";
+  dictPartial=t=>{out.textContent="🎤 "+t;};
+  dictFinal=t=>{heard=(heard+" "+t).trim();const pct=Math.round(similarity(target,heard)*100);
+    const msg=pct>=85?"🔥 Отлично!":pct>=60?"👍 Хорошо, ещё разок":"💪 Попробуйте ещё, медленнее";
+    out.textContent="Я услышала: «"+heard+"» — "+pct+"% "+msg;markActive();bump("pron");if(pct>=85)addXP(1);DICT.stop().catch(()=>{});};
+  dictState=null;
+  out.textContent="🎤 Говорите…";
+  DICT.start().catch(e=>{out.textContent=(e&&e.code==="not_granted")?"Микрофон не разрешён. Повторяйте вслух за диктором.":"Не получилось включить микрофон, попробуйте ещё раз.";});
+  setTimeout(()=>{if(DICT)DICT.stop().catch(()=>{});},8000);}
+
+
+/* ================== ЗАПИСЬ ГОЛОСА ================== */
+let idb=null;const idbReady=new Promise(res=>{try{const q=indexedDB.open("eng28",1);q.onupgradeneeded=()=>q.result.createObjectStore("rec");q.onsuccess=()=>{idb=q.result;res();};q.onerror=()=>res();}catch(e){res();}});
+async function putRec(k,blob){await idbReady;if(!idb)return;return new Promise(r=>{const t=idb.transaction("rec","readwrite");t.objectStore("rec").put(blob,k);t.oncomplete=r;t.onerror=r;});}
+async function getRec(k){await idbReady;if(!idb)return null;return new Promise(r=>{const q=idb.transaction("rec").objectStore("rec").get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null);});}
+let mediaRec=null;
+function recorder(key,box){
+  if(!(navigator.mediaDevices&&window.MediaRecorder)){box.innerHTML=`<p class="small muted">Запись голоса не поддерживается этим браузером. Запишите себя диктофоном телефона.</p>`;return;}
+  box.innerHTML=`<div class="row"><button class="btn rec">⏺ Записать себя</button><span class="small muted"></span></div><div class="pl"></div>`;
+  const btn=box.querySelector("button"),st=box.querySelector("span"),pl=box.querySelector(".pl");
+  async function showSaved(){const b=await getRec(key);pl.innerHTML=b?`<audio controls src="${URL.createObjectURL(b)}" style="margin-top:8px;width:100%"></audio>`:"";}
+  showSaved();
+  btn.onclick=async()=>{
+    if(mediaRec&&mediaRec.state==="recording"){mediaRec.stop();return;}
+    try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const chunks=[];
+      mediaRec=new MediaRecorder(stream);mediaRec.ondataavailable=e=>chunks.push(e.data);
+      mediaRec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:mediaRec.mimeType||"audio/mp4"});await putRec(key,blob);btn.textContent="⏺ Записать заново";st.textContent="Сохранено ✓";markActive();bump("rec");addXP(5,"запись голоса");showSaved();};
+      mediaRec.start();btn.textContent="⏹ Остановить";st.textContent="Идёт запись…";
+    }catch(e){st.textContent="Нет доступа к микрофону. Разрешите его в настройках браузера.";}
+  };}
+
+/* ================== ВСПОМОГАТЕЛЬНОЕ ================== */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function alertMsg(m){const d=document.createElement("div");d.textContent=m;Object.assign(d.style,{position:"fixed",bottom:"20px",left:"50%",transform:"translateX(-50%)",background:"#22201c",color:"#fff",padding:"10px 16px",borderRadius:"10px",zIndex:99,maxWidth:"90vw"});document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
+function weekOf(d){return Math.ceil(d/7);}
+function yt(q){return "https://www.youtube.com/results?search_query="+encodeURIComponent(q);}
+const CHEERS=["Каждый день по чуть-чуть, и через месяц вы заговорите.","Ошибки — это нормально. Носители тоже ошибаются.","Стыдно молчать, а не говорить с ошибками. Вы молодец, что говорите!","Сегодняшние 2 часа — это шаг к переезду и новым знакомствам.","Не обязательно идеально. Обязательно вслух.","Мозг запоминает то, что повторяете. Карточки работают!"];
+
+/* ================== РЕНДЕР ================== */
+const main=document.getElementById("main");
+let tab="today";
+document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;go(b.dataset.tab);});
+function go(t){tab=t;document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));render();window.scrollTo(0,0);}
+function renderStats(){
+  document.getElementById("stDay").textContent="📅 День "+curDay()+" из 28";
+  document.getElementById("stStreak").textContent="🔥 "+streak()+" дн. подряд";
+  const m=totalMin();document.getElementById("stTime").textContent="⏱ "+Math.floor(m/60)+" ч "+(m%60)+" мин";
+  const li=lvlIdx(S.xp||0);document.getElementById("stXP").textContent=LEVELS[li][2]+" "+(S.xp||0)+" XP";}
+function render(){renderStats();({today:renderToday,program:renderProgram,cards:renderCards,talk:(SAMPLE?renderTalk:renderTalkExt),tests:renderTests,story:renderStory,rewards:renderRewards,res:renderRes,settings:renderSettings})[tab]();}
+
+/* ---------- СЕГОДНЯ ---------- */
+function renderToday(){
+  const d=S.viewDay||curDay();const D=DAYS[d-1];const W=WEEKS[weekOf(d)-1];const pct=dayPct(d);
+  main.innerHTML=`
+  <div class="card">
+    <div class="hero"><div>
+    <div class="row" style="justify-content:space-between">
+      <div><div class="muted small">${W.t}</div><h2>День ${d}. ${esc(D.t)}</h2></div>
+      <div class="row">${d>1?`<button class="btn" id="prevD">← День ${d-1}</button>`:""}${d<28?`<button class="btn" id="nextD">День ${d+1} →</button>`:""}</div>
+    </div>
+    ${d!==curDay()?`<p class="small muted">Вы смотрите не сегодняшний день. <a href="#" id="backToday">Вернуться к дню ${curDay()}</a></p>`:""}
+    <div class="progress" style="margin:10px 0 6px"><div style="width:${pct}%"></div></div>
+    <div class="small muted">Сделано ${pct}% · около 2 часов на всё · можно разбить на утро и вечер</div>
+    <p class="cheer">💬 ${CHEERS[(d+new Date().getDate())%CHEERS.length]}</p>
+  </div>${ART[weekOf(d)]}</div></div>
+  ${teacherCard()}
+  <div id="blocks"></div>`;
+  teacherMsg(document.getElementById("tmsg"));
+  if(d>1)document.getElementById("prevD").onclick=()=>{S.viewDay=d-1;save();render();};
+  if(d<28)document.getElementById("nextD").onclick=()=>{S.viewDay=d+1;save();render();};
+  const bt=document.getElementById("backToday");if(bt)bt.onclick=e=>{e.preventDefault();S.viewDay=null;save();render();};
+  const wrap=document.getElementById("blocks");
+  const firstOpen=BLOCKS.findIndex(x=>!isDone(d,x.id));
+  BLOCKS.forEach((b,i)=>{
+    const el=document.createElement("div");el.className="block"+(isDone(d,b.id)?" done":"")+(i===firstOpen?" open":"");
+    el.innerHTML=`<div class="block-head"><div class="chk">${isDone(d,b.id)?"✓":""}</div><div class="t">${b.t}</div><div class="min">${b.min} мин</div></div><div class="block-body"></div>`;
+    const head=el.querySelector(".block-head"),chk=el.querySelector(".chk"),body=el.querySelector(".block-body");
+    chk.onclick=e=>{e.stopPropagation();const v=!isDone(d,b.id);setDone(d,b.id,v);render();};
+    head.onclick=()=>el.classList.toggle("open");
+    fillBlock(b.id,d,D,body);
+    const fin=document.createElement("div");fin.style.marginTop="12px";
+    fin.innerHTML=isDone(d,b.id)?`<span class="small" style="color:var(--ok)">✓ Готово</span>`:`<button class="btn good">Готово ✓</button>`;
+    const fb=fin.querySelector("button");if(fb)fb.onclick=()=>{setDone(d,b.id,true);render();};
+    body.appendChild(fin);wrap.appendChild(el);
+  });}
+
+function fillBlock(id,d,D,body){
+  if(id==="cards"){
+    const due=dueCards().length;
+    body.innerHTML=`<p>Повторите карточки: сейчас к повторению <b>${due}</b>. Фразы сегодняшнего дня уже добавлены в колоду.</p><button class="btn primary">Открыть карточки</button>`;
+    body.querySelector("button").onclick=()=>go("cards");}
+  if(id==="phr"){
+    body.innerHTML=`<div class="tip">📌 ${esc(D.g)}</div>
+    <p class="small muted">Как заниматься: 🔊 послушайте → повторите вслух 3 раза, копируя интонацию → 🎤 проверьте себя микрофоном (если он работает в вашем браузере). 🐢 — медленная озвучка.</p>
+    <div class="phr"></div>`;
+    const box=body.querySelector(".phr");
+    D.p.forEach(([en,ru])=>{const r=document.createElement("div");r.className="phrase";
+      r.innerHTML=`<button class="icon" title="Послушать">🔊</button><button class="icon" title="Медленно">🐢</button><div class="txt"><div class="en">${esc(en)}</div><div class="ru">${esc(ru)}</div><div class="result"></div></div>${DICT?`<button class="icon" title="Проверить произношение">🎤</button>`:""}`;
+      const bs=r.querySelectorAll("button");bs[0].onclick=()=>{say(en);bump("listen");};bs[1].onclick=()=>{say(en,0.6);bump("listen");};if(bs[2])bs[2].onclick=()=>checkPron(en,r.querySelector(".result"));box.appendChild(r);});}
+  if(id==="video"){
+    body.innerHTML=`<p>Тема видео: <b>${esc(D.v)}</b></p>
+    <div class="row"><a class="btn primary" href="${yt(D.v)}" target="_blank" rel="noopener">▶ Подборка видео на YouTube</a><a class="btn" href="${yt("Bob the Canadian "+D.v)}" target="_blank" rel="noopener">Медленный вариант</a></div>
+    <ol class="small" style="margin-top:12px"><li>Выберите видео на 8–15 минут. Включите субтитры: значок CC → English.</li><li>Посмотрите один раз целиком, не останавливаясь.</li><li>Второй раз ставьте паузы и повторяйте фразы за диктором (shadowing).</li><li>Выпишите 3 новые фразы сюда, они попадут в карточки:</li></ol>
+    <div class="row"><input type="text" class="vEn" placeholder="Фраза на английском" style="flex:2;min-width:180px"><input type="text" class="vRu" placeholder="Перевод" style="flex:2;min-width:140px"><button class="btn vAdd">+ В карточки</button></div>`;
+    body.querySelector(".vAdd").onclick=()=>{const a=body.querySelector(".vEn"),b=body.querySelector(".vRu");const en=a.value.trim();if(!en)return;S.custom.push([en,b.value.trim()||"—",d]);save();a.value="";b.value="";alertMsg("Добавлено в карточки ✓");};}
+  if(id==="speak"){
+    body.innerHTML=`<p>${esc(D.s)}</p><p class="small muted">Говорите громко и не останавливайтесь из-за ошибок. Запишите себя и послушайте — так быстрее растёт уверенность.</p><div class="recbox"></div>
+    <div class="tip"><b>🤖 Потом 10 минут разговора с ИИ на тему дня.</b> Он задаёт вопросы и мягко поправляет ошибки.<div class="row" style="margin-top:8px"><button class="btn primary talkgo">Начать разговор с ИИ</button></div></div>`;
+    recorder("day"+d,body.querySelector(".recbox"));
+    body.querySelector(".talkgo").onclick=()=>{talkDay=d;chat=[];go("talk");};}
+  if(id==="write"){
+    const w=S.writing[d]||"";
+    body.innerHTML=`<p>${esc(D.wr)}</p><textarea placeholder="Пишите здесь, сохраняется автоматически…">${esc(w)}</textarea>
+    <div class="row" style="margin-top:6px"><span class="small muted wc"></span>${SAMPLE?`<button class="btn primary chk">✨ Проверить с ИИ</button>`:""}<button class="btn rd">🔊 Прочитать мой текст</button></div>
+    <div class="out hidden"></div>${SAMPLE?"":`<div class="tip small">✨ Проверить текст: нажмите кнопку — текст с заданием скопируется и откроется ИИ. Если поле там пустое, вставьте (⌘V / «Вставить»).<div class="extl"></div></div>`}`;
+    const ta=body.querySelector("textarea"),wc=body.querySelector(".wc"),out=body.querySelector(".out");
+    const upd=()=>{const n=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;wc.textContent="Слов: "+n;};upd();
+    ta.oninput=()=>{S.writing[d]=ta.value;save();upd();const n=ta.value.trim().split(/\s+/).length;S.wbonus=S.wbonus||{};if(n>=40&&!S.wbonus[d]){S.wbonus[d]=1;bump("write");addXP(10,"текст от 40 слов");}};
+    const ex=body.querySelector(".extl");if(ex)extAI(ex,()=>checkPrompt(ta.value,D.wr));
+    body.querySelector(".rd").onclick=()=>say(ta.value);
+    const cb=body.querySelector(".chk");if(cb)cb.onclick=()=>aiCheck(ta.value,D.wr,out,cb);}
+  if(id==="live"){
+    const w=weekOf(d);const lvl=["Пока можно только текстом.","Неделя голосовых сообщений.","Неделя звонков по 10–15 минут.","Звонки 15–20 минут или пробный урок с репетитором."][w-1];
+    body.innerHTML=`<p><b>Задание:</b> ${esc(D.live)}</p><p class="small muted">${lvl} Используйте фразы дня. Если стесняетесь, напишите в профиле «I'm a beginner, please be patient 🙂». Иностранцам нравятся люди, которые стараются.</p>
+    <div class="row"><a class="btn primary" href="https://www.tandem.net" target="_blank" rel="noopener">Tandem</a><a class="btn primary" href="https://www.hellotalk.com" target="_blank" rel="noopener">HelloTalk</a></div>
+    <p class="small muted" style="margin-top:10px">Безопасность: не переводите никому деньги, не делитесь адресом и документами, первую встречу назначайте в людном месте.</p>`;}
+  if(id==="quiz"){
+    body.innerHTML=`<div class="qz"></div>`;
+    const qs=shuffle(D.p).slice(0,5).map(p=>({type:"choice",p,pool:D.p}));
+    runQuiz(body.querySelector(".qz"),qs,"d"+d,D.test);}
+}
+
+/* ---------- ИИ: проверка текста ---------- */
+async function aiCheck(text,task,out,btn){
+  if(!text.trim()){alertMsg("Сначала напишите текст");return;}
+  out.classList.remove("hidden");out.textContent="ИИ читает ваш текст…";btn.disabled=true;
+  const prompt=`Ты добрый преподаватель английского. Ученица уровня A2 (русскоязычная) выполнила задание: "${task}".
+Её текст:
+"""${text}"""
+Ответь по-русски, коротко и поддерживающе, простым текстом без Markdown:
+1) Исправленная версия текста на английском (сохрани её смысл и простоту).
+2) До 4 главных ошибок: "было → стало — почему" (по одной строке).
+3) Одна фраза похвалы и один совет, как сказать естественнее.`;
+  try{const r=await SAMPLE(prompt,{modelTier:"quick",onText:({text})=>{out.textContent=text;}});out.textContent=r.text;markActive();bump("write");addXP(10,"текст проверен");}
+  catch(e){out.textContent=e&&e.code==="rate_limited"?"ИИ сейчас занят, попробуйте через минуту.":"Не получилось проверить. Попробуйте ещё раз.";}
+  btn.disabled=false;}
+
+
+/* ---------- ИИ снаружи (Claude / ChatGPT) ---------- */
+function checkPrompt(text,task){return `Ты добрый преподаватель английского. Я учу английский, уровень A2, мой родной язык русский. Задание: "${task}".
+Мой текст:
+"""${text}"""
+Ответь по-русски, коротко и поддерживающе:
+1) Исправленная версия текста на английском (сохрани смысл и простоту).
+2) До 4 главных ошибок: "было → стало — почему".
+3) Одна похвала и один совет, как сказать естественнее.`;}
+function extAI(box,getPrompt,onGo){
+  const mk=(name,base)=>{const a=document.createElement("a");a.className="btn primary";a.target="_blank";a.rel="noopener";a.textContent=name;
+    a.onclick=()=>{const p=getPrompt();a.href=base+encodeURIComponent(p);try{navigator.clipboard.writeText(p);}catch(e){}if(onGo)onGo();};a.href=base;return a;};
+  box.appendChild(mk("Открыть в Claude","https://claude.ai/new?q="));box.appendChild(mk("Открыть в ChatGPT","https://chatgpt.com/?q="));
+  const c=document.createElement("button");c.className="btn";c.textContent="📋 Только скопировать";c.onclick=async()=>{try{await navigator.clipboard.writeText(getPrompt());alertMsg("Скопировано ✓");}catch(e){alertMsg("Не получилось скопировать");}};box.appendChild(c);}
+function talkPrompt(d){const D=DAYS[d-1];return `Be my English conversation partner and teacher. My level is A2, my native language is Russian. I want to speak freely and stop being shy. Today's topic: "${D.t}". Useful phrases for today: ${D.p.map(p=>p[0]).join(" | ")}.
+Rules: speak simply, short sentences (max 3). Ask me ONE question at a time and wait for my answer. Try to make me use today's phrases. After each of my answers, if I made a mistake, show the correct version in one short line ("Better: ...") with a very short explanation in Russian, then continue. If I write in Russian or get stuck, help me say it in English. Be warm and fun. Start now with a friendly greeting and your first question.`;}
+function renderTalkExt(){
+  const d=talkDay||S.viewDay||curDay();talkDay=d;
+  const opts=DAYS.map((D,i)=>`<option value="${i+1}" ${i+1===d?"selected":""}>День ${i+1}. ${esc(D.t)}</option>`).join("");
+  const t=todayStr();const doneToday=(S.q[t]||{}).talk;
+  main.innerHTML=`<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:flex-start">${EMMA}<div><h2>Разговор с ИИ</h2><p class="small muted" style="margin:0">10 минут живого разговора на тему дня. ИИ задаёт вопросы, а вы отвечаете — лучше голосом.</p></div></div></div>
+  <div class="card"><h3>1. Выберите тему</h3><select id="tDay">${opts}</select>
+  <h3 style="margin-top:16px">2. Откройте собеседника</h3><p class="small muted">Задание для ИИ уже готово и скопируется само. Подойдёт бесплатная версия Claude или ChatGPT.</p><div class="extl" id="tl"></div>
+  <h3 style="margin-top:16px">3. Говорите голосом</h3><p class="small">В приложении Claude или ChatGPT на телефоне включите голосовой режим (значок 🎙 или волны) и разговаривайте. На компьютере можно нажать микрофон и диктовать.</p>
+  <details><summary class="small muted">Показать задание для ИИ</summary><textarea class="code" readonly>${esc(talkPrompt(d))}</textarea></details>
+  <h3 style="margin-top:16px">4. Отметьте разговор</h3><button class="btn ${doneToday?"":"good"}" id="tDone" ${doneToday?"disabled":""}>${doneToday?"✓ Сегодня уже засчитано":"✅ Я поговорила 10 минут (+20 XP)"}</button></div>`;
+  document.getElementById("tDay").onchange=e=>{talkDay=+e.target.value;renderTalkExt();};
+  extAI(document.getElementById("tl"),()=>talkPrompt(talkDay),()=>markActive());
+  const b=document.getElementById("tDone");if(!doneToday)b.onclick=()=>{bump("talk");addXP(20,"разговор с ИИ");renderTalkExt();};}
+
+/* ---------- РАЗГОВОР С ИИ ---------- */
+let talkDay=null,chat=[],busy=false,autoSpeak=true;
+function talkSystem(d){const D=DAYS[d-1];return `You are a warm, friendly English conversation partner for a Russian-speaking woman at A2 level who wants to speak freely and stop being shy. Topic: "${D.t}" (day ${d} of a 28-day course). Useful phrases for today: ${D.p.map(p=>p[0]).join(" | ")}.
+Rules: use simple words and short sentences (max 3 sentences). Ask ONE question at a time. Try to get her to use today's phrases. Be encouraging. If her last message has a mistake, give the corrected sentence; if it is fine, fix is "". If she writes in Russian, help her say it in English in "fix" and keep talking in English.
+Answer ONLY with JSON: {"reply":"your answer in English","fix":"corrected version of her sentence or empty","fix_ru":"very short explanation in Russian or empty"}`;}
+function renderTalk(){
+  const d=talkDay||S.viewDay||curDay();talkDay=d;
+  const opts=DAYS.map((D,i)=>`<option value="${i+1}" ${i+1===d?"selected":""}>День ${i+1}. ${esc(D.t)}</option>`).join("");
+  main.innerHTML=`<div class="card"><h2>Разговор с ИИ</h2>
+  <p class="small muted">ИИ говорит просто, задаёт вопросы и поправляет ошибки. ${DICT?"Нажмите 🎤 и говорите, или пишите.":"На телефоне нажмите микрофон на клавиатуре и говорите — текст появится сам."}</p>
+  <div class="row"><select id="tDay">${opts}</select><label class="small"><input type="checkbox" id="tAuto" ${autoSpeak?"checked":""}> озвучивать ответы</label></div></div>
+  <div class="card"><div class="chatbox" id="cb"></div>
+  <div class="row" style="margin-top:10px;align-items:flex-end"><textarea id="tIn" style="min-height:60px;flex:1" placeholder="Ответьте по-английски…"></textarea></div>
+  <div class="row" style="margin-top:8px">${DICT?`<button class="btn" id="tMic">🎤 Говорить</button>`:""}<button class="btn primary" id="tSend">Отправить</button><button class="btn" id="tNew">Начать заново</button></div></div>`;
+  if(!SAMPLE){document.getElementById("cb").innerHTML=`<p class="muted">ИИ-собеседник работает, когда страница открыта в Claude (claude.ai или приложение Claude) под вашим аккаунтом. Если вы видите это там, обновите страницу и разрешите доступ, когда Claude спросит.</p>`;}
+  document.getElementById("tDay").onchange=e=>{talkDay=+e.target.value;chat=[];renderTalk();};
+  document.getElementById("tAuto").onchange=e=>{autoSpeak=e.target.checked;if(!autoSpeak)stopSay();};
+  document.getElementById("tNew").onclick=()=>{chat=[];stopSay();renderTalk();};
+  const inp=document.getElementById("tIn");
+  document.getElementById("tSend").onclick=()=>sendTalk(inp.value);
+  inp.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendTalk(inp.value);}};
+  const mic=document.getElementById("tMic");
+  if(mic)mic.onclick=()=>{
+    if(mic.dataset.on){DICT.stop().catch(()=>{});return;}
+    const base=inp.value?inp.value+" ":"";let acc="";
+    dictPartial=t=>{inp.value=base+acc+t;};dictFinal=t=>{acc+=t+" ";inp.value=(base+acc).trim();};
+    dictState=st=>{if(st==="listening"){mic.dataset.on="1";mic.textContent="⏹ Стоп";}else{delete mic.dataset.on;mic.textContent="🎤 Говорить";}};
+    stopSay();DICT.start().catch(e=>{alertMsg(e&&e.code==="not_granted"?"Микрофон не разрешён":"Не получилось включить микрофон");});};
+  drawChat();
+  if(SAMPLE&&!chat.length)sendTalk(null);}
+function drawChat(){const cb=document.getElementById("cb");if(!cb||!SAMPLE)return;cb.innerHTML="";
+  chat.forEach(m=>{const b=document.createElement("div");b.className="bubble "+(m.role==="user"?"me":"ai");
+    if(m.role==="user"){b.textContent=m.text;}else{b.textContent=m.reply||"…";
+      if(m.fix){const f=document.createElement("span");f.className="fix";f.textContent="✏️ Лучше: "+m.fix+(m.fix_ru?" — "+m.fix_ru:"");b.appendChild(f);}
+      if(m.reply){const s=document.createElement("button");s.className="icon";s.style.marginLeft="6px";s.textContent="🔊";s.onclick=()=>say(m.reply);b.appendChild(s);}}
+    cb.appendChild(b);});
+  cb.scrollTop=cb.scrollHeight;}
+function parseAI(t){const m=t.match(/\{[\s\S]*\}/);if(m){try{const o=JSON.parse(m[0]);return {reply:String(o.reply||""),fix:String(o.fix||""),fix_ru:String(o.fix_ru||"")};}catch(e){}}
+  const r=t.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)/);return {reply:r?r[1].replace(/\\n/g," ").replace(/\\"/g,'"'):t,fix:"",fix_ru:""};}
+async function sendTalk(text){
+  if(!SAMPLE||busy)return;
+  if(text!==null){text=String(text).trim();if(!text)return;chat.push({role:"user",text});const i=document.getElementById("tIn");if(i)i.value="";if(DICT)DICT.stop().catch(()=>{});}
+  const msgs=[{role:"user",content:talkSystem(talkDay)+"\n\nStart the conversation now with a short friendly greeting and your first question."}];
+  chat.forEach(m=>{if(m.role==="user")msgs.push({role:"user",content:m.text});else msgs.push({role:"assistant",content:JSON.stringify({reply:m.reply,fix:m.fix,fix_ru:m.fix_ru})});});
+  if(msgs[msgs.length-1].role!=="user")return;
+  const ai={role:"ai",reply:"",fix:"",fix_ru:""};chat.push(ai);busy=true;drawChat();
+  try{const r=await SAMPLE(msgs,{modelTier:"quick",cache:false,onText:({text})=>{const p=parseAI(text);ai.reply=p.reply;drawChat();}});
+    Object.assign(ai,parseAI(r.text));drawChat();markActive();if(text!==null){bump("ai");addXP(5);}if(autoSpeak&&tab==="talk")say(ai.reply);}
+  catch(e){ai.reply=e&&e.code==="rate_limited"?"(ИИ сейчас занят, попробуйте через минуту)":e&&e.code==="not_granted"?"(Доступ к ИИ не разрешён)":"(Не получилось ответить, попробуйте ещё раз)";drawChat();chat.pop();if(text!==null)chat.pop();}
+  busy=false;}
+
+/* ---------- ТЕСТЫ ---------- */
+function makeQs(pool,n){
+  const items=shuffle(pool).slice(0,n);
+  return items.map((p,i)=>{const words=p[0].split(" ");return (i%3===2&&words.length>=3&&words.length<=9&&!/…/.test(p[0]))?{type:"order",p}:{type:i%2?"listen":"choice",p,pool};});}
+function runQuiz(el,qs,key,testNo){
+  let i=0,score=0;
+  function next(){
+    if(i>=qs.length){const pct=Math.round(score/qs.length*100);const prev=S.tests[key]||0;S.tests[key]=Math.max(prev,pct);markActive();
+      if(pct>=80)bump("quiz");if(/^w/.test(key)&&pct>=70&&prev<70)setTimeout(()=>addXP(50,"тест недели"),400);else addXP(Math.round(pct/20),"тест");
+      save();
+      el.innerHTML=`<h3>Результат: ${score} из ${qs.length} (${pct}%)</h3><p>${pct>=85?"🔥 Превосходно!":pct>=70?"👍 Хорошо! Закрепите карточками.":"💪 Повторите карточки и попробуйте ещё раз, это нормально."}</p>
+      <div class="row"><button class="btn" id="again">Пройти ещё раз</button>${testNo?`<button class="btn primary" id="toTest">Перейти к тесту недели ${testNo}</button>`:""}</div>`;
+      el.querySelector("#again").onclick=()=>runQuiz(el,shuffle(qs),key,testNo);
+      const tt=el.querySelector("#toTest");if(tt)tt.onclick=()=>go("tests");return;}
+    const q=qs[i];const [en,ru]=q.p;
+    if(q.type==="choice"||q.type==="listen"){
+      const pool=q.pool||allPhrases();const wrong=shuffle(pool.filter(x=>x[0]!==en)).slice(0,3);
+      const opts=shuffle([q.p,...wrong]);const isListen=q.type==="listen";
+      el.innerHTML=`<div class="small muted">Вопрос ${i+1} из ${qs.length}</div>
+      <h3>${isListen?"Послушайте и выберите перевод":"Как сказать по-английски:"}</h3>
+      ${isListen?`<button class="btn" id="pl">🔊 Послушать</button>`:`<p style="font-size:19px">«${esc(ru)}»</p>`}
+      <div class="opts"></div>`;
+      if(isListen)el.querySelector("#pl").onclick=()=>say(en);
+      const box=el.querySelector(".opts");
+      opts.forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=isListen?o[1]:o[0];
+        b.onclick=()=>{box.querySelectorAll("button").forEach(x=>x.disabled=true);
+          if(o[0]===en){b.classList.add("right");score++;}else{b.classList.add("wrong");box.children[opts.indexOf(q.p)].classList.add("right");}
+          if(!isListen)say(en);setTimeout(()=>{i++;next();},1300);};box.appendChild(b);});}
+    if(q.type==="order"){
+      const words=en.split(" ");let picked=[];const sh=shuffle(words.map((w,k)=>({w,k})));
+      el.innerHTML=`<div class="small muted">Вопрос ${i+1} из ${qs.length}</div><h3>Соберите фразу: «${esc(ru)}»</h3><div class="answer-line"></div><div class="chips"></div><div class="row"><button class="btn" id="clr">Сбросить</button><button class="btn primary" id="chk">Проверить</button></div><div class="result"></div>`;
+      const line=el.querySelector(".answer-line"),chips=el.querySelector(".chips");
+      function draw(){line.innerHTML="";chips.innerHTML="";picked.forEach(p=>{const c=document.createElement("button");c.className="chip";c.textContent=p.w;c.onclick=()=>{picked=picked.filter(x=>x!==p);draw();};line.appendChild(c);});
+        sh.filter(s=>!picked.includes(s)).forEach(s=>{const c=document.createElement("button");c.className="chip";c.textContent=s.w;c.onclick=()=>{picked.push(s);draw();};chips.appendChild(c);});}
+      draw();el.querySelector("#clr").onclick=()=>{picked=[];draw();};
+      el.querySelector("#chk").onclick=()=>{const ok=picked.map(p=>p.w).join(" ")===en;const r=el.querySelector(".result");
+        r.innerHTML=ok?"✅ Верно!":"❌ Правильно: <b>"+esc(en)+"</b>";if(ok)score++;say(en);el.querySelector("#chk").disabled=true;setTimeout(()=>{i++;next();},ok?1300:2600);};}
+  }
+  next();}
+function allPhrases(){return DAYS.flatMap(d=>d.p);}
+function renderTests(){
+  main.innerHTML=`<div class="card"><h2>Тесты</h2><p class="muted">Тест недели — 15 вопросов: перевод, на слух и «собери фразу». Цель — 70% и выше. Проходить можно сколько угодно раз, засчитывается лучший результат.</p><div id="tlist"></div></div><div class="card hidden" id="tbox"></div>`;
+  const list=document.getElementById("tlist");
+  WEEKS.forEach(w=>{const key="w"+w.n;const best=S.tests[key];
+    const r=document.createElement("div");r.className="row res-item";
+    r.innerHTML=`<div style="flex:1"><b>${w.n<4?"Тест недели "+w.n:"Финальный тест (вся программа)"}</b><div class="small muted">${esc(w.t)} · по плану на день ${w.n*7}${best!=null?" · лучший результат: "+best+"%":""}</div></div><button class="btn ${curDay()>=w.n*7-1?"primary":""}">Начать</button>`;
+    r.querySelector("button").onclick=()=>{const pool=w.n<4?DAYS.slice((w.n-1)*7,w.n*7).flatMap(d=>d.p):allPhrases();const box=document.getElementById("tbox");box.classList.remove("hidden");
+      runQuiz(box,makeQs(pool,w.n<4?15:25),key,null);box.scrollIntoView({behavior:"smooth"});};
+    list.appendChild(r);});}
+
+/* ---------- КАРТОЧКИ ---------- */
+const INTERVALS=[0,1,2,4,7,14,30];
+function deck(){const c=curDay();const arr=[];DAYS.slice(0,c).forEach((D,i)=>D.p.forEach(p=>arr.push({en:p[0],ru:p[1],day:i+1})));S.custom.forEach(p=>arr.push({en:p[0],ru:p[1],day:p[2],custom:true}));return arr;}
+function cardState(en){return S.cards[en]||{lvl:0,due:todayStr()};}
+function dueCards(){const t=todayStr();return deck().filter(c=>cardState(c.en).due<=t);}
+function renderCards(){
+  const due=shuffle(dueCards());const all=deck();
+  const learned=all.filter(c=>cardState(c.en).lvl>=3).length;
+  main.innerHTML=`<div class="card"><h2>Карточки</h2><p class="muted small">Видите русскую фразу → скажите вслух по-английски → переверните. Что помните, будет возвращаться реже, сложное — чаще.</p>
+  <div class="row small"><span class="stat">К повторению: ${due.length}</span><span class="stat">Всего: ${all.length}</span><span class="stat">Выучено: ${learned}</span><label class="small"><input type="checkbox" id="rev"> сначала английский</label></div></div>
+  <div class="card" id="fc"></div>
+  <div class="card"><h3>Добавить свою карточку</h3><div class="row"><input type="text" id="cEn" placeholder="По-английски" style="flex:2;min-width:180px"><input type="text" id="cRu" placeholder="По-русски" style="flex:2;min-width:140px"><button class="btn" id="cAdd">+ Добавить</button></div></div>`;
+  document.getElementById("cAdd").onclick=()=>{const en=document.getElementById("cEn").value.trim(),ru=document.getElementById("cRu").value.trim();if(!en)return;S.custom.push([en,ru||"—",curDay()]);save();renderCards();};
+  const fc=document.getElementById("fc");const rev=document.getElementById("rev");rev.checked=!!S.revCards;rev.onchange=()=>{S.revCards=rev.checked;save();renderCards();};
+  let i=0;
+  function show(){
+    if(i>=due.length){fc.innerHTML=`<div class="flash"><div style="font-size:40px">🎉</div><div class="front">На сегодня всё повторено!</div><div class="muted small">Новые карточки появятся завтра вместе с фразами следующего дня.</div><button class="btn" id="extra">Потренироваться ещё (все карточки)</button></div>`;
+      fc.querySelector("#extra").onclick=()=>{due.splice(0,due.length,...shuffle(all));i=0;show();};return;}
+    const c=due[i];const front=S.revCards?c.en:c.ru,back=S.revCards?c.ru:c.en;
+    fc.innerHTML=`<div class="small muted">${i+1} / ${due.length} · день ${c.day}${c.custom?" · моя":""}</div><div class="flash"><div class="front">${esc(front)}</div><div class="back hidden">${esc(back)}</div>
+    <div class="row"><button class="btn primary" id="flip">Показать ответ</button></div>
+    <div class="row hidden" id="grade"><button class="icon" id="snd">🔊</button><button class="btn" data-g="0">😕 Не помню</button><button class="btn" data-g="1">🙂 Помню</button><button class="btn good" data-g="2">😎 Легко</button></div></div>`;
+    fc.querySelector("#flip").onclick=()=>{fc.querySelector(".back").classList.remove("hidden");fc.querySelector("#flip").parentNode.classList.add("hidden");fc.querySelector("#grade").classList.remove("hidden");say(c.en);};
+    fc.querySelector("#snd").onclick=()=>say(c.en);
+    fc.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const g=+b.dataset.g;const st=Object.assign({},cardState(c.en));
+      st.lvl=g===0?0:Math.min(INTERVALS.length-1,st.lvl+g);const nd=new Date();nd.setDate(nd.getDate()+(g===0?0:INTERVALS[st.lvl]));st.due=todayStr(nd);
+      S.cards[c.en]=st;markActive();bump("cards");addXP(2);if(g===0)due.push(c);i++;show();});}
+  show();}
+
+/* ---------- ПРОГРАММА ---------- */
+function renderProgram(){
+  let h=`<div class="card"><h2>Программа на 28 дней</h2><p class="muted">Каждый день около 2 часов. Нажмите на день, чтобы открыть его. Пропустили день — просто продолжайте.</p></div>`;
+  WEEKS.forEach(w=>{h+=`<div class="wk">${ART[w.n]}<div><h3>${esc(w.t)}</h3><div class="small muted">${esc(w.goal)}</div></div></div><div class="grid">`;
+    for(let d=(w.n-1)*7+1;d<=w.n*7;d++){const pct=dayPct(d);h+=`<div class="day ${d===curDay()?"today":""} ${pct===100?"full":""}" data-d="${d}"><div class="n">День ${d}${d===curDay()?" · сегодня":""}${pct?" · "+pct+"%":""}</div><div>${esc(DAYS[d-1].t)}</div></div>`;}
+    h+=`</div>`;});
+  main.innerHTML=h;
+  main.querySelectorAll(".day").forEach(el=>el.onclick=()=>{const d=+el.dataset.d;S.viewDay=d===curDay()?null:d;save();go("today");});}
+
+/* ---------- МОЙ РАССКАЗ ---------- */
+function renderStory(){
+  main.innerHTML=`<div class="card"><h2>Мой рассказ о себе: до и после</h2><p class="muted">На 8-й день напишите и запишите голосом рассказ о себе, на 28-й — новый. Сравните и почувствуйте разницу. Подсказка: имя, откуда вы, чем занимаетесь, хобби, почему учите английский, мечта.</p></div>
+  ${[["before","Сейчас (день 8)"],["after","Через месяц (день 28)"]].map(([k,t])=>`<div class="card"><h3>${t}</h3><textarea data-k="${k}" placeholder="About me…">${esc(S.story[k]||"")}</textarea><div class="row" style="margin-top:6px"><button class="btn" data-say="${k}">🔊 Прочитать</button>${SAMPLE?`<button class="btn primary" data-ai="${k}">✨ Проверить с ИИ</button>`:""}</div><div class="extl" data-ext="${k}"></div><h3 style="margin-top:14px">🎙 Запись голоса</h3><div data-rec="${k}"></div><div class="out hidden" data-out="${k}"></div></div>`).join("")}`;
+  main.querySelectorAll("[data-rec]").forEach(b=>recorder("story-"+b.dataset.rec,b));
+  if(!SAMPLE)main.querySelectorAll("[data-ext]").forEach(b=>extAI(b,()=>checkPrompt(S.story[b.dataset.ext]||"","Рассказ о себе (About me)")));
+  main.querySelectorAll("textarea[data-k]").forEach(t=>t.oninput=()=>{S.story[t.dataset.k]=t.value;save();});
+  main.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(S.story[b.dataset.say]||""));
+  main.querySelectorAll("[data-ai]").forEach(b=>b.onclick=()=>aiCheck(S.story[b.dataset.ai]||"","Рассказ о себе (About me)",main.querySelector(`[data-out="${b.dataset.ai}"]`),b));}
+
+/* ---------- РЕСУРСЫ ---------- */
+function renderRes(){
+  let h=`<div class="card"><h2>Приложения и видео</h2><p class="muted">Всё основное бесплатно. Ссылки на нужное уже стоят в заданиях каждого дня, эта страница — справочник.</p></div>`;
+  RESOURCES.forEach(s=>{h+=`<div class="card"><h3>${esc(s.sec)}</h3>`;s.items.forEach(it=>{h+=`<div class="res-item"><a href="${it.u}" target="_blank" rel="noopener"><b>${esc(it.n)}</b></a><div class="small muted">${esc(it.d)}</div></div>`;});h+=`</div>`;});
+  main.innerHTML=h;}
+
+/* ---------- НАСТРОЙКИ ---------- */
+function renderSettings(){
+  main.innerHTML=`<div class="card"><h2>Настройки</h2>
+  <p>Дата начала курса: <input type="date" id="sd" value="${S.start}"></p>
+  <p class="small muted">По ней считается «сегодняшний» день. Сейчас курс идёт с ${S.start.split("-").reverse().join(".")}.</p>
+  <div class="row"><button class="btn" id="rst">Начать курс заново</button><span id="rstc"></span></div></div>
+  <div class="card"><h3>📲 Перенести прогресс на другое устройство</h3>
+  <p class="small muted">Прогресс хранится в браузере. Чтобы продолжить на телефоне: здесь нажмите «Скопировать код», отправьте его себе (например, в «Избранное» Telegram), на телефоне откройте Настройки, вставьте код и нажмите «Загрузить».</p>
+  <div class="row"><button class="btn primary" id="cpy">📋 Скопировать код</button><button class="btn" id="dl">⬇️ Скачать файлом</button></div>
+  <textarea class="code" id="impT" placeholder="Вставьте сюда код прогресса…" style="margin-top:10px"></textarea>
+  <div class="row" style="margin-top:6px"><button class="btn good" id="imp">Загрузить код</button><label class="btn">📂 Загрузить файл<input type="file" id="impF" accept=".json,.txt" class="hidden"></label></div></div>`;
+  const code=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  const load=t=>{try{t=t.trim();const o=JSON.parse(t.startsWith("{")?t:decodeURIComponent(escape(atob(t))));S=Object.assign(blank(),o);gInit();save();alertMsg("Прогресс загружен ✓");go("today");}catch(e){alertMsg("Код не подошёл. Скопируйте его целиком.");}};
+  document.getElementById("cpy").onclick=async()=>{try{await navigator.clipboard.writeText(code());alertMsg("Код скопирован ✓");}catch(e){document.getElementById("impT").value=code();alertMsg("Скопируйте код из поля ниже");}};
+  document.getElementById("dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="english-progress-"+todayStr()+".json";a.click();};
+  document.getElementById("imp").onclick=()=>load(document.getElementById("impT").value);
+  document.getElementById("impF").onchange=e=>{const f=e.target.files[0];if(f)f.text().then(load);};
+  document.getElementById("sd").onchange=e=>{if(e.target.value){S.start=e.target.value;S.viewDay=null;save();alertMsg("Сохранено");renderStats();}};
+  document.getElementById("rst").onclick=()=>{const c=document.getElementById("rstc");c.innerHTML=`<span class="small">Весь прогресс сотрётся. Точно? </span><button class="btn rec" id="rstY">Да, сбросить</button>`;
+    document.getElementById("rstY").onclick=()=>{S=blank();S.start=todayStr();save();go("today");alertMsg("Курс начат заново");};};}
+
+/* ================== СТАРТ ================== */
+gInit();
+render();
+initDb();
+cuse("tts").then(t=>{TTS=t;});
+cuse("dictation").then(d=>{if(!d)d=makeSR();if(!d)return;DICT=d;
+  try{d.onFinal(({text})=>{if(dictFinal)dictFinal(text);});d.onPartial(({text})=>{if(dictPartial)dictPartial(text);});d.onState(({state})=>{if(dictState)dictState(state);});}catch(e){}
+  if(tab!=="talk")render();});
+cuse("sample").then(s=>{if(!s)return;SAMPLE=s;if(tab!=="talk")render();});
+
+}
+</script>
+</body>
+</html>
