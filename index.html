@@ -703,7 +703,8 @@ function renderTalkExt(){
   const opts=DAYS.map((D,i)=>`<option value="${i+1}" ${i+1===d?"selected":""}>День ${i+1}. ${esc(D.t)}</option>`).join("");
   const t=todayStr();const doneToday=(S.q[t]||{}).talk;
   main.innerHTML=`<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:flex-start">${EMMA}<div><h2>Разговор с ИИ</h2><p class="small muted" style="margin:0">10 минут живого разговора на тему дня. ИИ задаёт вопросы, а вы отвечаете — лучше голосом.</p></div></div></div>
-  <div class="card"><h3>1. Выберите тему</h3><select id="tDay">${opts}</select>
+  <div class="card" style="background:linear-gradient(135deg,#ffeadf,#f3e8ff)"><h3>🎙 Голосовой разговор с Эммой</h3><p class="small">Говоришь в микрофон, ИИ отвечает голосом и поправляет ошибки. Открывается твой тренажёр в Claude: нужно быть залогиненной в claude.ai. Лучше всего работает в Chrome.</p><a class="btn primary" href="https://claude.ai/artifact/4gQWrgwpsU6anTJefrH5cx#talk" target="_blank" rel="noopener" style="font-size:17px">🎙 Начать голосовой разговор</a></div>
+  <div class="card"><h3>Или в обычном чате ИИ</h3><h3>1. Выберите тему</h3><select id="tDay">${opts}</select>
   <h3 style="margin-top:16px">2. Откройте собеседника</h3><p class="small muted">Задание для ИИ уже готово и скопируется само. Подойдёт бесплатная версия Claude или ChatGPT.</p><div class="extl" id="tl"></div>
   <h3 style="margin-top:16px">3. Говорите голосом</h3><p class="small">В приложении Claude или ChatGPT на телефоне включите голосовой режим (значок 🎙 или волны) и разговаривайте. На компьютере можно нажать микрофон и диктовать.</p>
   <details><summary class="small muted">Показать задание для ИИ</summary><textarea class="code" readonly>${esc(talkPrompt(d))}</textarea></details>
