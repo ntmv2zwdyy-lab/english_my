@@ -25,6 +25,16 @@ body{overflow-x:clip}
 select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;max-width:100%}
 .btn,.icon,nav button{min-height:40px}
 input,textarea,select{font-size:16px}
+.dummy{}
+.gch{display:inline-flex;flex-direction:column;align-items:center;margin:3px 3px 6px}
+.gw{color:#fff;font-weight:700;padding:4px 9px;border-radius:9px;font-size:15px;white-space:nowrap}
+.gr{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap}
+.gline{display:flex;flex-wrap:wrap;align-items:flex-start;background:#fbf8f5;border-radius:12px;padding:6px 6px 2px;margin:6px 0}
+.glegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:8px 0}.glegend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:4px;vertical-align:-1px}
+.gf li{margin:3px 0;font-weight:600}.gru li{margin:4px 0}
+.gm{display:grid;gap:4px;background:#fff6f3;border:1px dashed #f3b9a6;border-radius:12px;padding:10px 12px;margin-top:8px}
+.gday summary{cursor:pointer;font-size:17px}
+.block-body h3{margin:12px 0 6px;font-size:16px}
 nav button{flex:none;font-family:inherit;font-weight:700}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center}
 .hero svg,.wk svg{width:100%;height:auto;display:block}
@@ -133,6 +143,7 @@ input[type=text]{border:1px solid var(--line);border-radius:10px;padding:8px 10p
   <nav id="nav">
     <button data-tab="today" class="on">Сегодня</button>
     <button data-tab="talk">Разговор с ИИ</button>
+    <button data-tab="gram">📖 Конспекты</button>
     <button data-tab="cards">Карточки</button>
     <button data-tab="program">Программа</button>
     <button data-tab="tests">Тесты</button>
@@ -334,7 +345,7 @@ let dictFinal=null,dictPartial=null,dictState=null;
 
 /* ================== ХРАНЕНИЕ ================== */
 const KEY="eng28_v2";
-const START_DEFAULT="2026-12-14";
+const START_DEFAULT="2026-12-18";
 function blank(){return {start:START_DEFAULT,done:{},writing:{},cards:{},custom:[],tests:{},activeDays:[],viewDay:null,story:{},updated:0};}
 let S=blank();
 try{const l=JSON.parse(localStorage.getItem(KEY)||"null");if(l)S=Object.assign(blank(),l);}catch(e){}
@@ -367,9 +378,10 @@ function streak(){let s=0,d=new Date();const set=new Set(S.activeDays);
   while(set.has(todayStr(d))){s++;d.setDate(d.getDate()-1);}return s;}
 
 const BLOCKS=[
+ {id:"gram",t:"📖 Конспект: как строятся фразы",min:10},
  {id:"cards",t:"🃏 Карточки: повторение",min:15},
  {id:"phr",t:"🗣 Фразы дня: слушаю и повторяю",min:20},
- {id:"video",t:"📺 Видео с субтитрами",min:25},
+ {id:"video",t:"📺 Видео с субтитрами",min:20},
  {id:"speak",t:"🎙 Говорю вслух + разговор с ИИ",min:20},
  {id:"write",t:"✍️ Письмо",min:15},
  {id:"live",t:"🌍 Живая практика с иностранцами",min:20},
@@ -414,7 +426,7 @@ const QUESTS=[
  {id:"rec",t:"Записать свой голос 2 раза",need:2,xp:20},
  {id:"pron",t:"Проверить произношение 10 фраз",need:10,xp:25,mic:1}
 ];
-function gInit(){if(S.xp==null){S.xp=0;for(const d in S.done)for(const b in S.done[d])if(S.done[d][b])S.xp+=10;}
+function gInit(){if(S.start==="2026-12-14"&&!S.restart1218){S.start="2026-12-18";S.restart1218=1;S.viewDay=null;}if(S.xp==null){S.xp=0;for(const d in S.done)for(const b in S.done[d])if(S.done[d][b])S.xp+=10;}
   S.ach=S.ach||{};S.q=S.q||{};S.qdone=S.qdone||{};S.tot=S.tot||{};S.dayBonus=S.dayBonus||{};S.teacher=S.teacher||{};}
 function lvlIdx(x){let i=0;LEVELS.forEach((l,k)=>{if(x>=l[0])i=k;});return i;}
 function addXP(n,why){if(!n)return;const before=lvlIdx(S.xp);S.xp=Math.max(0,(S.xp||0)+n);
@@ -491,12 +503,25 @@ let enVoice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();enVoice=vs.find(v=>/en-US/.test(v.lang)&&/Samantha|Google US|Ava|Allison/.test(v.name))||vs.find(v=>/en-US/.test(v.lang))||vs.find(v=>/^en/.test(v.lang))||null;}catch(e){}}
 const HAS_SS=("speechSynthesis" in window);
 if(HAS_SS){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}}
-function say(text,rate){
+const AUDIO={"Hi! I'm Anna. Nice to meet you.": "audio/p000.mp3", "Sorry, I don't understand.": "audio/p001.mp3", "Could you repeat that, please?": "audio/p002.mp3", "Could you speak more slowly, please?": "audio/p003.mp3", "How do you say «окно» in English?": "audio/p004.mp3", "What does this word mean?": "audio/p005.mp3", "My English isn't very good yet, but I'm learning.": "audio/p006.mp3", "Thank you so much!": "audio/p007.mp3", "Can I ask you something?": "audio/p008.mp3", "Could you help me, please?": "audio/p009.mp3", "Can I have a glass of water, please?": "audio/p010.mp3", "I'd like a coffee, please.": "audio/p011.mp3", "Would you mind taking a photo of us?": "audio/p012.mp3", "Is it possible to pay by card?": "audio/p013.mp3", "Could you show me, please?": "audio/p014.mp3", "Do you have a minute?": "audio/p015.mp3", "A table for two, please.": "audio/p016.mp3", "Can I see the menu, please?": "audio/p017.mp3", "What do you recommend?": "audio/p018.mp3", "I'll have the chicken salad.": "audio/p019.mp3", "No sugar, please.": "audio/p020.mp3", "Is this vegetarian?": "audio/p021.mp3", "Can we have the bill, please?": "audio/p022.mp3", "It was delicious, thank you!": "audio/p023.mp3", "How much is this?": "audio/p024.mp3", "Do you have this in a smaller size?": "audio/p025.mp3", "Can I try it on?": "audio/p026.mp3", "I'm just looking, thanks.": "audio/p027.mp3", "Where is the fitting room?": "audio/p028.mp3", "Is there a discount?": "audio/p029.mp3", "I'll take it.": "audio/p030.mp3", "Can I get a receipt?": "audio/p031.mp3", "Excuse me, how do I get to the station?": "audio/p032.mp3", "Is it far from here?": "audio/p033.mp3", "Go straight and turn left.": "audio/p034.mp3", "Which bus goes to the city center?": "audio/p035.mp3", "One ticket to the airport, please.": "audio/p036.mp3", "Where is the nearest metro station?": "audio/p037.mp3", "I'm lost. Can you help me?": "audio/p038.mp3", "How long does it take?": "audio/p039.mp3", "I have a reservation under the name Anna.": "audio/p040.mp3", "What time is check-out?": "audio/p041.mp3", "What's the Wi-Fi password?": "audio/p042.mp3", "The Wi-Fi isn't working.": "audio/p043.mp3", "There's a problem with my room.": "audio/p044.mp3", "Could I have an extra towel?": "audio/p045.mp3", "Can I leave my luggage here?": "audio/p046.mp3", "Could you call a taxi for me?": "audio/p047.mp3", "I need help.": "audio/p048.mp3", "Please call an ambulance.": "audio/p049.mp3", "I lost my phone.": "audio/p050.mp3", "Where is the pharmacy?": "audio/p051.mp3", "I don't feel well.": "audio/p052.mp3", "Can you write it down, please?": "audio/p053.mp3", "No problem! You're welcome.": "audio/p054.mp3", "Have a nice day!": "audio/p055.mp3", "I'm from Russia.": "audio/p056.mp3", "I live in Moscow.": "audio/p057.mp3", "I work as a designer.": "audio/p058.mp3", "I'm learning English because I want to travel.": "audio/p059.mp3", "In my free time I like reading and walking.": "audio/p060.mp3", "I'm a bit shy, but I'm friendly.": "audio/p061.mp3", "I've been to Turkey and Georgia.": "audio/p062.mp3", "I'd love to live abroad one day.": "audio/p063.mp3", "Where are you from?": "audio/p064.mp3", "What do you do?": "audio/p065.mp3", "How long have you been here?": "audio/p066.mp3", "What do you like to do for fun?": "audio/p067.mp3", "Have you ever been to Russia?": "audio/p068.mp3", "What brings you here?": "audio/p069.mp3", "What kind of music do you like?": "audio/p070.mp3", "And you? What about you?": "audio/p071.mp3", "I'm really into yoga.": "audio/p072.mp3", "I love watching movies.": "audio/p073.mp3", "I'm not a big fan of sports.": "audio/p074.mp3", "My favorite series is Friends.": "audio/p075.mp3", "I've been doing it for two years.": "audio/p076.mp3", "Have you seen it?": "audio/p077.mp3", "We have a lot in common!": "audio/p078.mp3", "That's so cool!": "audio/p079.mp3", "How's it going?": "audio/p080.mp3", "Not bad, thanks. And you?": "audio/p081.mp3", "How was your weekend?": "audio/p082.mp3", "Any plans for the weekend?": "audio/p083.mp3", "It's so cold today, isn't it?": "audio/p084.mp3", "What a beautiful day!": "audio/p085.mp3", "Busy week?": "audio/p086.mp3", "Same here!": "audio/p087.mp3", "You have a great smile.": "audio/p088.mp3", "I really like talking to you.": "audio/p089.mp3", "You're so funny!": "audio/p090.mp3", "Do you want to grab a coffee sometime?": "audio/p091.mp3", "That sounds great!": "audio/p092.mp3", "Can I get your number?": "audio/p093.mp3", "Are you on Instagram?": "audio/p094.mp3", "I had a really good time.": "audio/p095.mp3", "Hey! How's your day going?": "audio/p096.mp3", "Haha, that's so true!": "audio/p097.mp3", "Sorry for the late reply.": "audio/p098.mp3", "What are you up to?": "audio/p099.mp3", "I'd love to hear more about it.": "audio/p100.mp3", "Let's talk later!": "audio/p101.mp3", "Good night! Sweet dreams.": "audio/p102.mp3", "By the way, …": "audio/p103.mp3", "Are you free on Saturday?": "audio/p104.mp3", "What time works for you?": "audio/p105.mp3", "Let's meet at 7 near the café.": "audio/p106.mp3", "I'm running a little late.": "audio/p107.mp3", "Shall we order?": "audio/p108.mp3", "Let's split the bill.": "audio/p109.mp3", "I'd like to see you again.": "audio/p110.mp3", "Text me when you get home.": "audio/p111.mp3", "Yesterday I went to the park.": "audio/p112.mp3", "I watched a great movie last night.": "audio/p113.mp3", "What did you do yesterday?": "audio/p114.mp3", "I didn't have time.": "audio/p115.mp3", "It was amazing!": "audio/p116.mp3", "When I was a child, I lived in a small town.": "audio/p117.mp3", "I met my friends.": "audio/p118.mp3", "Did you have fun?": "audio/p119.mp3", "I'm going to visit London next year.": "audio/p120.mp3", "I want to move abroad.": "audio/p121.mp3", "My dream is to live by the sea.": "audio/p122.mp3", "I'd love to learn to surf.": "audio/p123.mp3", "I'm planning to change my job.": "audio/p124.mp3", "Maybe I'll go to Spain.": "audio/p125.mp3", "What are your plans for the future?": "audio/p126.mp3", "I hope so!": "audio/p127.mp3", "I think that …": "audio/p128.mp3", "In my opinion, …": "audio/p129.mp3", "I totally agree.": "audio/p130.mp3", "I'm not sure about that.": "audio/p131.mp3", "I see what you mean, but …": "audio/p132.mp3", "That's a good point.": "audio/p133.mp3", "It depends.": "audio/p134.mp3", "What do you think?": "audio/p135.mp3", "I'm so excited!": "audio/p136.mp3", "I'm a bit nervous.": "audio/p137.mp3", "I feel tired today.": "audio/p138.mp3", "That makes me happy.": "audio/p139.mp3", "I was so embarrassed!": "audio/p140.mp3", "Don't worry, it's okay.": "audio/p141.mp3", "I'm proud of myself.": "audio/p142.mp3", "How are you feeling?": "audio/p143.mp3", "First, … Then, … After that, …": "audio/p144.mp3", "Suddenly, …": "audio/p145.mp3", "In the end, …": "audio/p146.mp3", "You won't believe what happened!": "audio/p147.mp3", "The funny thing is …": "audio/p148.mp3", "Long story short, …": "audio/p149.mp3", "Anyway, …": "audio/p150.mp3", "So that's why …": "audio/p151.mp3", "Really? Tell me more!": "audio/p152.mp3", "That's interesting!": "audio/p153.mp3", "What happened next?": "audio/p154.mp3", "I know what you mean.": "audio/p155.mp3", "Wait, let me think…": "audio/p156.mp3", "How can I say it… It's like…": "audio/p157.mp3", "Sorry, what I mean is …": "audio/p158.mp3", "Sounds fun!": "audio/p159.mp3", "Actually, …": "audio/p160.mp3", "To be honest, …": "audio/p161.mp3", "It's up to you.": "audio/p162.mp3", "I'm looking forward to it!": "audio/p163.mp3", "Never mind.": "audio/p164.mp3", "It's not a big deal.": "audio/p165.mp3", "Good luck!": "audio/p166.mp3", "I'm thinking about moving to Portugal.": "audio/p167.mp3", "I'm looking for a flat to rent.": "audio/p168.mp3", "How much is the rent per month?": "audio/p169.mp3", "Are bills included?": "audio/p170.mp3", "What's the neighborhood like?": "audio/p171.mp3", "I need to open a bank account.": "audio/p172.mp3", "How long does it take to get a visa?": "audio/p173.mp3", "It's a big step for me.": "audio/p174.mp3", "I have experience in marketing.": "audio/p175.mp3", "My strengths are …": "audio/p176.mp3", "I'm a fast learner.": "audio/p177.mp3", "I worked as a manager for three years.": "audio/p178.mp3", "I'm looking for a new challenge.": "audio/p179.mp3", "Could you tell me more about the position?": "audio/p180.mp3", "I'm available from next month.": "audio/p181.mp3", "Thank you for your time.": "audio/p182.mp3", "I've been to Italy twice.": "audio/p183.mp3", "What's the best place to visit here?": "audio/p184.mp3", "Is it safe to walk here at night?": "audio/p185.mp3", "What's a typical local dish?": "audio/p186.mp3", "In Russia we usually …": "audio/p187.mp3", "That's very different from my country.": "audio/p188.mp3", "I'd recommend …": "audio/p189.mp3", "It's on my bucket list.": "audio/p190.mp3", "I'd like to make an appointment.": "audio/p191.mp3", "I have a headache.": "audio/p192.mp3", "I've had a fever since yesterday.": "audio/p193.mp3", "I'm allergic to penicillin.": "audio/p194.mp3", "It hurts here.": "audio/p195.mp3", "How often should I take this?": "audio/p196.mp3", "Do I need a prescription?": "audio/p197.mp3", "I feel much better now.": "audio/p198.mp3", "I prefer tea to coffee.": "audio/p199.mp3", "This one is better than that one.": "audio/p200.mp3", "It's the best place I've ever been to.": "audio/p201.mp3", "It's not as expensive as I thought.": "audio/p202.mp3", "I'd rather stay at home tonight.": "audio/p203.mp3", "Both are good, but …": "audio/p204.mp3", "The more I practice, the easier it gets.": "audio/p205.mp3", "Which one would you choose?": "audio/p206.mp3", "What's important to you in life?": "audio/p207.mp3", "For me, family comes first.": "audio/p208.mp3", "If I could live anywhere, I would choose Spain.": "audio/p209.mp3", "I believe that …": "audio/p210.mp3", "I've changed a lot in the past few years.": "audio/p211.mp3", "What makes you happy?": "audio/p212.mp3", "I'm still figuring it out.": "audio/p213.mp3", "That's a deep question!": "audio/p214.mp3", "I've been learning English for a month.": "audio/p215.mp3", "I can speak much more confidently now.": "audio/p216.mp3", "I still make mistakes, but that's okay.": "audio/p217.mp3", "My next goal is to reach B1.": "audio/p218.mp3", "I'm not afraid to speak anymore.": "audio/p219.mp3", "Practice makes perfect.": "audio/p220.mp3", "Thanks for chatting with me!": "audio/p221.mp3", "Let's keep in touch!": "audio/p222.mp3"};
+let curAudio=null;
+function say(text,rate){text=String(text||"");const f=AUDIO[text];
+  if(f){try{stopSay();if(curAudio)curAudio.pause();curAudio=new Audio(f);curAudio.playbackRate=(rate&&rate<0.8)?0.75:0.95;curAudio.play().catch(()=>sayTTS(text,rate));return;}catch(e){}}
+  sayTTS(text,rate);}
+function sayTTS(text,rate){
   text=String(text||"").replace(/…/g,"...").slice(0,1900);if(!text.trim())return;
-  if(HAS_SS&&enVoice){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.voice=enVoice;u.rate=rate||0.9;speechSynthesis.speak(u);return;}catch(e){}}
-  if(TTS){TTS.speak(text,{language:"en",rate:Math.max(0.7,rate||0.9)}).catch(()=>{});return;}
-  if(HAS_SS){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate||0.9;speechSynthesis.speak(u);return;}catch(e){}}
-  alertMsg("Озвучка недоступна в этом браузере.");}
+  if(TTS){TTS.speak(text,{language:"en",rate:Math.min(1.5,Math.max(0.7,rate||0.9))}).catch(e=>{if(!e||e.code!=="viewer_stopped")ssSay(text,rate);});return;}
+  ssSay(text,rate);}
+function ssSay(text,rate){
+  if(!HAS_SS){alertMsg("Озвучка недоступна в этом браузере.");return;}
+  try{const ss=speechSynthesis;const busy=ss.speaking||ss.pending;if(busy)ss.cancel();
+    if(!enVoice)pickVoice();
+    const u=new SpeechSynthesisUtterance(text);u.lang="en-US";if(enVoice)u.voice=enVoice;u.rate=rate||0.9;u.volume=1;
+    let started=false;u.onstart=()=>{started=true;};
+    u.onerror=e=>{if(e.error!=="interrupted"&&e.error!=="canceled")alertMsg("Не получилось озвучить ("+e.error+")");};
+    setTimeout(()=>{try{ss.resume();ss.speak(u);}catch(e){}},busy?150:0);
+    setTimeout(()=>{if(!started&&!ss.speaking)alertMsg("Звук не пошёл. Проверьте громкость и что вкладка не на беззвучном. На iPhone выключите бесшумный режим.");},2500);
+  }catch(e){alertMsg("Озвучка недоступна в этом браузере.");}}
 function stopSay(){try{if(HAS_SS)speechSynthesis.cancel();}catch(e){}try{if(TTS)TTS.stop();}catch(e){}}
 
 /* ================== ДИКТОВКА ================== */
@@ -554,7 +579,7 @@ function renderStats(){
   document.getElementById("stStreak").textContent="🔥 "+streak()+" дн. подряд";
   const m=totalMin();document.getElementById("stTime").textContent="⏱ "+Math.floor(m/60)+" ч "+(m%60)+" мин";
   const li=lvlIdx(S.xp||0);document.getElementById("stXP").textContent=LEVELS[li][2]+" "+(S.xp||0)+" XP";}
-function render(){renderStats();({today:renderToday,program:renderProgram,cards:renderCards,talk:(SAMPLE?renderTalk:renderTalkExt),tests:renderTests,story:renderStory,rewards:renderRewards,res:renderRes,settings:renderSettings})[tab]();}
+function render(){renderStats();({today:renderToday,program:renderProgram,cards:renderCards,talk:(SAMPLE?renderTalk:renderTalkExt),tests:renderTests,story:renderStory,gram:renderGram,rewards:renderRewards,res:renderRes,settings:renderSettings})[tab]();}
 
 /* ---------- СЕГОДНЯ ---------- */
 function renderToday(){
@@ -593,6 +618,10 @@ function renderToday(){
   });}
 
 function fillBlock(id,d,D,body){
+  if(id==="gram"){
+    body.innerHTML=`<div class="tip">📌 ${esc(D.g)}</div>${gramHTML(d)}<h3>Попробуй сама: собери фразу</h3><div class="gq"></div><p class="small muted">Все конспекты и основы — во вкладке «📖 Конспекты».</p>`;
+    const ps=D.p.filter(p=>{const w=p[0].split(" ");return w.length>=3&&w.length<=9&&!/…/.test(p[0]);});
+    runQuiz(body.querySelector(".gq"),shuffle(ps).slice(0,2).map(p=>({type:"order",p})),"g"+d);}
   if(id==="cards"){
     const due=dueCards().length;
     body.innerHTML=`<p>Повторите карточки: сейчас к повторению <b>${due}</b>. Фразы сегодняшнего дня уже добавлены в колоду.</p><button class="btn primary">Открыть карточки</button>`;
@@ -609,8 +638,8 @@ function fillBlock(id,d,D,body){
     body.innerHTML=`<p>Тема видео: <b>${esc(D.v)}</b></p>
     <div class="row"><a class="btn primary" href="${yt(D.v)}" target="_blank" rel="noopener">▶ Подборка видео на YouTube</a><a class="btn" href="${yt("Bob the Canadian "+D.v)}" target="_blank" rel="noopener">Медленный вариант</a></div>
     <ol class="small" style="margin-top:12px"><li>Выберите видео на 8–15 минут. Включите субтитры: значок CC → English.</li><li>Посмотрите один раз целиком, не останавливаясь.</li><li>Второй раз ставьте паузы и повторяйте фразы за диктором (shadowing).</li><li>Выпишите 3 новые фразы сюда, они попадут в карточки:</li></ol>
-    <div class="row"><input type="text" class="vEn" placeholder="Фраза на английском" style="flex:2;min-width:180px"><input type="text" class="vRu" placeholder="Перевод" style="flex:2;min-width:140px"><button class="btn vAdd">+ В карточки</button></div>`;
-    body.querySelector(".vAdd").onclick=()=>{const a=body.querySelector(".vEn"),b=body.querySelector(".vRu");const en=a.value.trim();if(!en)return;S.custom.push([en,b.value.trim()||"—",d]);save();a.value="";b.value="";alertMsg("Добавлено в карточки ✓");};}
+    <div class="row"><input type="text" class="vEn" placeholder="Фраза на английском" style="flex:2;min-width:180px"><input type="text" class="vRu" placeholder="Перевод (не обязательно, переведу сама)" style="flex:2;min-width:140px"><button class="btn vAdd">+ В карточки</button></div>`;
+    body.querySelector(".vAdd").onclick=async()=>{const a=body.querySelector(".vEn"),b=body.querySelector(".vRu");if(await addCard(a.value,b.value,d)){a.value="";b.value="";}};}
   if(id==="speak"){
     body.innerHTML=`<p>${esc(D.s)}</p><p class="small muted">Говорите громко и не останавливайтесь из-за ошибок. Запишите себя и послушайте — так быстрее растёт уверенность.</p><div class="recbox"></div>
     <div class="tip"><b>🤖 Потом 10 минут разговора с ИИ на тему дня.</b> Он задаёт вопросы и мягко поправляет ошибки.<div class="row" style="margin-top:8px"><button class="btn primary talkgo">Начать разговор с ИИ</button></div></div>`;
@@ -734,6 +763,79 @@ async function sendTalk(text){
   catch(e){ai.reply=e&&e.code==="rate_limited"?"(ИИ сейчас занят, попробуйте через минуту)":e&&e.code==="not_granted"?"(Доступ к ИИ не разрешён)":"(Не получилось ответить, попробуйте ещё раз)";drawChat();chat.pop();if(text!==null)chat.pop();}
   busy=false;}
 
+
+/* ---------- АВТОПЕРЕВОД ---------- */
+async function trText(text,from,to){
+  if(SAMPLE){try{const r=await SAMPLE(`Translate from ${from==="en"?"English":"Russian"} to ${to==="en"?"English":"Russian"}. Give only the most natural short translation, no quotes, no explanations:\n${text}`,{modelTier:"quick"});return r.text.trim().replace(/^["«]|["»]$/g,"");}catch(e){}}
+  try{const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair="+from+"|"+to);const j=await r.json();const t=j&&j.responseData&&j.responseData.translatedText;if(t&&!/MYMEMORY WARNING/i.test(t))return String(t);}catch(e){}
+  return "";}
+async function addCard(en,ru,d){
+  en=en.trim();ru=(ru||"").trim();if(!en)return false;
+  const cyr=s=>/[а-яё]/i.test(s)&&!/[a-z]/i.test(s);
+  if(cyr(en)){alertMsg("Перевожу на английский…");const t=await trText(en,"ru","en");if(!t){alertMsg("Не получилось перевести. Напишите фразу по-английски.");return false;}if(!ru)ru=en;en=t;}
+  else if(!ru){alertMsg("Перевожу…");ru=await trText(en,"en","ru");}
+  S.custom.push([en,ru||"—",d]);save();alertMsg("Добавлено: "+en+" — "+(ru||"—"));return true;}
+
+
+/* ================== КОНСПЕКТЫ ГРАММАТИКИ ================== */
+const ROLES={S:["подлежащее","кто? что?","#5b7cfa"],V:["сказуемое","что делает?","#e5484d"],A:["помощник","вспомогательный глагол","#8e4ec6"],O:["дополнение","что? кого? какой?","#30a46c"],P:["обстоятельство","где? когда? как?","#f76b15"],Q:["вопрос. слово","what, where, how…","#d4a106"],X:["связка","please, then, let's…","#8b8d98"]};
+const GR=[
+{f:["Утверждение: Подлежащее + сказуемое + остальное → I don't understand.","Вопрос-просьба: Could + you + глагол + …? → Could you repeat that?"],e:["I/S don't/A understand/V","Could/A you/S speak/V more_slowly/P please/X"],r:["В английском почти всегда есть подлежащее. Нельзя сказать просто «Не понимаю», нужно «I don't understand».","Порядок слов твёрдый: кто → что делает → что / где / когда.","Отрицание: don't (= do not) перед глаголом.","Please ставят в конец или в начало фразы."],m:["Not understand.","I don't understand."]},
+{f:["Can I + глагол …? — можно мне?","Could you + глагол …? — не могли бы вы?","I'd like + предмет — я бы хотела","Would you mind + глагол-ing …? — вы не против?"],e:["Can/A I/S have/V a_glass_of_water/O please/X","Would_you_mind/A taking/V a_photo/O of_us/P"],r:["В вопросе помощник (can, could) встаёт ПЕРЕД подлежащим: I can → Can I?","После can/could глагол без to и без окончаний: Can I have (не to have).","I'd = I would. «I'd like» вежливее, чем «I want».","После mind глагол всегда с -ing: mind taking, mind waiting."],m:["Can I to have a coffee?","Can I have a coffee?"]},
+{f:["I'll have + блюдо — я возьму","Can we have + предмет, please?","Вопрос. слово + do + you + глагол? → What do you recommend?"],e:["I'll/S have/V the_chicken_salad/O","What/Q do/A you/S recommend/V"],r:["I'll = I will. В кафе «I'll have» значит «я возьму».","Вопрос с What / Where / How: вопросительное слово + do + подлежащее + глагол.","a / an — «какой-то, один» (a coffee), the — «тот самый» (the bill).","No + существительное = без: no sugar, no ice."],m:["What you recommend?","What do you recommend?"]},
+{f:["How much is + this / that? — одна вещь","How much are + these / those? — несколько вещей","Do you have + вещь + in + размер / цвет?"],e:["How_much/Q is/V this/S","Do/A you/S have/V this/O in_a_smaller_size/P"],r:["this / these — рядом, that / those — далеко.","is — для одной вещи, are — для нескольких.","«Есть ли у вас…?» = Do you have…?","I'll take it — «беру», it = эта вещь."],m:["How much is these?","How much are these?"]},
+{f:["How do I get to + место? — как добраться?","Указание: глагол без подлежащего → Go straight. Turn left.","Which + существительное + глагол? → Which bus goes…?"],e:["How/Q do/A I/S get/V to_the_station/P","Turn/V left/P"],r:["Указания и команды — единственный случай без подлежащего: Go! Turn! Wait!","to — направление «к, до»: to the station.","Which bus goes… — вопрос к подлежащему, поэтому do не нужен.","I'm lost — я заблудилась."],m:["How I get to the station?","How do I get to the station?"]},
+{f:["There is + один предмет — есть, имеется","There are + несколько предметов","There's a problem with + что-то"],e:["There's/V a_problem/S with_my_room/P","The_Wi-Fi/S isn't/A working/V"],r:["Когда говорим, что что-то где-то ЕСТЬ, начинаем с There is / There are.","isn't working — «не работает сейчас» (to be + -ing).","What's = What is. What's the password? — какой пароль?","Could I have…? — ещё вежливее, чем Can I have…?"],m:["In my room is problem.","There's a problem in my room."]},
+{f:["I need + что-то — мне нужно","Please + глагол — пожалуйста, сделайте","I + прошедшее время → I lost my phone."],e:["I/S lost/V my_phone/O","Please/X call/V an_ambulance/O"],r:["I need help — «мне нужна помощь», а дословно «я нуждаюсь в помощи». Подлежащее — я.","lose → lost: прошедшее время неправильного глагола.","I don't feel well — мне нехорошо: do + not + глагол.","Повтори схему: I can (утверждение) → Can I? (вопрос) → I can't (отрицание)."],m:["Me need help.","I need help."]},
+{f:["I am (I'm) + кто / какая / откуда","I have + что-то — у меня есть","I like + глагол-ing — люблю делать","I work as a + профессия"],e:["I'm/S+V from_Russia/P","In_my_free_time/P I/S like/V reading/O"],r:["to be (am / is / are) = «быть». По-русски мы его пропускаем («Я из России»), в английском он обязателен: I am from Russia.","I am, you are, he / she / it is, we / they are.","Перед профессией — a: I'm a designer.","I've been to … — я была в… (опыт)."],m:["I from Russia.","I'm from Russia."]},
+{f:["Are you + прилагательное / место? — с глаголом be","Do you + глагол? — с обычным глаголом","Have you ever + 3-я форма? — когда-нибудь…?","Вопрос. слово + are / do + you + …?"],e:["Where/Q are/V you/S from/P","Have/A you/S ever/P been/V to_Russia/P"],r:["Есть глагол be (am / is / are) → он сам выходит вперёд: You are → Are you?","Обычный глагол → нужен помощник do: You like → Do you like?","Have you ever…? — опыт за всю жизнь. been — 3-я форма от be.","Предлог часто «убегает» в конец: Where are you from?"],m:["Where you are from?","Where are you from?"]},
+{f:["I love / like / enjoy + глагол-ing","I'm into + занятие — увлекаюсь","I've been doing it for + срок"],e:["I/S love/V watching_movies/O","I'm_into/S+V yoga/O"],r:["После love / like / enjoy действие с -ing: watching, reading, dancing.","I'm into = I'm interested in, только живее.","I'm not a big fan of… — мягко «не люблю».","for two years — «в течение двух лет»."],m:["I like read.","I like reading."]},
+{f:["How was + your weekend? — как прошли (прошлое)","Утверждение + хвостик: It's cold, isn't it?","Any plans for…? — короткий разговорный вопрос"],e:["How/Q was/V your_weekend/S","It's/S+V so_cold/O today/P isn't_it/X"],r:["was — прошедшее от is: How is it? → How was it?","Хвостик повторяет глагол с обратным знаком: It is… → isn't it?","В разговоре начало часто опускают: (Do you have) any plans? (Was it a) busy week?","Same here — у меня так же."],m:["How is your weekend? (о прошедших)","How was your weekend?"]},
+{f:["You have + a + прилагательное + существительное","You're so + прилагательное — ты такой…","Do you want to + глагол? — хочешь…?"],e:["You/S have/V a_great_smile/O","Do/A you/S want/V to_grab_a_coffee/O sometime/P"],r:["Прилагательное стоит ПЕРЕД существительным: a great smile.","want to + глагол: want to grab, want to meet.","so усиливает: so funny = такой смешной.","Can I get…? — «можно мне…?» (разговорно)."],m:["You have smile great.","You have a great smile."]},
+{f:["am / is / are + глагол-ing — то, что происходит сейчас","How's your day going? — как идёт день?","What are you up to? — чем занимаешься?"],e:["How's/Q+A your_day/S going/V","What/Q are/A you/S up_to/V"],r:["Present Continuous = am / is / are + глагол-ing: I'm working, she's sleeping.","How's = How is.","I'd love to hear — «очень хочу послушать».","Let's = Let us — давай."],m:["What you doing?","What are you doing?"]},
+{f:["Are you free + on + день?","Let's + глагол — давай","Shall we + глагол? — может, …?","I'm running late — я опаздываю"],e:["Let's/X meet/V at_7/P near_the_café/P","Are/V you/S free/O on_Saturday/P"],r:["Предлоги времени: on + день (on Saturday), at + время (at 7), in + месяц (in May).","Let's + глагол без to: Let's meet.","I'd like to see you again — I would like to.","Text me — напиши мне."],m:["in Saturday","on Saturday"]},
+{f:["Утверждение: I + глагол-ed / 2-я форма (went, saw)","Вопрос: Did + you + начальная форма?","Отрицание: I didn't + начальная форма"],e:["Yesterday/P I/S went/V to_the_park/P","What/Q did/A you/S do/V yesterday/P"],r:["Правильные глаголы + -ed: watch → watched.","Неправильные учим: go → went, have → had, meet → met, see → saw.","В вопросе и отрицании прошедшее время «забирает» did, а глагол возвращается в начальную форму: Did you go?","was / were — прошедшее от be: It was amazing."],m:["I didn't went.","I didn't go."]},
+{f:["I'm going to + глагол — собираюсь (план)","I'll (will) + глагол — решаю сейчас, может быть","My dream is to + глагол"],e:["I'm_going_to/S+A visit/V London/O next_year/P","My_dream/S is/V to_live_by_the_sea/O"],r:["going to — уже решила: I'm going to visit London.","will — решение в момент речи или догадка: Maybe I'll go.","next year, next week — без предлога.","want to / I'd love to + глагол — мечтаю."],m:["I going to visit.","I'm going to visit."]},
+{f:["I think (that) + целое предложение","In my opinion, + предложение","I agree / I don't agree / I'm not sure"],e:["I/S think/V that_it's_a_good_idea/O","I/S totally/P agree/V"],r:["После I think идёт целое предложение со своим подлежащим и сказуемым.","«Я согласна» = I agree. Без am!","«Я думаю, что не…» обычно говорят I don't think that…","What do you think? — а ты что думаешь?"],m:["I am agree.","I agree."]},
+{f:["I'm / I feel + прилагательное","That makes me + прилагательное","-ed = что чувствую я, -ing = какое что-то"],e:["I'm/S+V a_bit_nervous/O","That/S makes/V me/O happy/O"],r:["I'm bored — мне скучно. It's boring — это скучно.","I'm excited — в предвкушении. It's exciting — захватывающе.","make + кого + какой: makes me happy.","How are you feeling? — как ты себя чувствуешь сейчас?"],m:["I'm boring. (= я скучная!)","I'm bored."]},
+{f:["First, … Then, … After that, … In the end, …","Связка + запятая + полное предложение"],e:["First/X I/S missed/V the_bus/O","Suddenly/X it/S started/V to_rain/O"],r:["Истории рассказываем в прошедшем времени (Past Simple).","Связка в начале предложения обычно с запятой: Then, I…","Long story short — короче говоря. Anyway — в общем.","Каждое предложение всё равно с подлежащим и сказуемым."],m:["Then went home.","Then I went home."]},
+{f:["Короткие реакции: Really? That's interesting!","What happened next? — вопрос к подлежащему","It's like… / I mean… — объясняю другими словами"],e:["What/Q+S happened/V next/P","I/S know/V what_you_mean/O"],r:["What happened? — вопрос к подлежащему, do не нужен.","I know what you mean — внутри фразы порядок прямой (не what do you mean).","Слова-паузы: well, you know, actually — дают время подумать.","Забыла слово? It's like… / It's a thing for…"],m:["What did happen?","What happened?"]},
+{f:["Actually / To be honest / By the way + , + предложение","I'm looking forward to + существительное / -ing"],e:["To_be_honest/X I'm/S+V tired/O","I'm/S+A looking_forward_to/V it/O"],r:["Вводные слова в начале + запятая.","looking forward to + -ing: to seeing you (здесь to — предлог).","It's up to you — решать тебе.","Never mind — неважно, проехали."],m:["I'm looking forward to see you.","I'm looking forward to seeing you."]},
+{f:["I'm thinking about + глагол-ing — подумываю","I'm looking for + что-то — ищу","Are + сущ. + included? — включено ли?"],e:["I'm/S+A thinking/V about_moving/O to_Portugal/P","Are/A bills/S included/V"],r:["После предлога (about, of, for) глагол с -ing: thinking about moving.","look for — искать, look at — смотреть на.","Are bills included? — be + 3-я форма = «включены» (пассив).","What's it like? — какой он? (не про «нравится»)."],m:["I'm thinking about move.","I'm thinking about moving."]},
+{f:["I have (I've) + 3-я форма — опыт, важен сейчас","I worked … for three years — уже закончилось","I'm available from + когда"],e:["I/S have/V experience/O in_marketing/P","I/S worked/V as_a_manager/P for_three_years/P"],r:["Present Perfect: have / has + 3-я форма (worked, been, done). Без точной даты.","Есть точное время в прошлом (in 2020, last year) — Past Simple: I worked.","as a + профессия: as a manager.","My strengths are… — мои сильные стороны."],m:["I have worked there in 2020.","I worked there in 2020."]},
+{f:["I've been to + место — бывала","What's the best + сущ. + to + глагол?","In Russia we usually + глагол"],e:["I've/S+A been/V to_Italy/P twice/P","Is/V it/S safe/O to_walk_here_at_night/P"],r:["been to — бывала и вернулась. gone to — уехала и ещё там.","usually ставим перед основным глаголом: we usually eat.","Is it safe to…? — it здесь «пустое» подлежащее.","I'd recommend + существительное / -ing."],m:["I was in Italy two times.","I've been to Italy twice."]},
+{f:["I have + a + болезнь — у меня… (a headache, a cold)","I've had + симптом + since + момент — с тех пор до сейчас","It hurts + here — болит"],e:["I/S have/V a_headache/O","I've/S+A had/V a_fever/O since_yesterday/P"],r:["«У меня болит голова» = I have a headache (дословно «у меня есть головная боль»).","since + момент (since Monday), for + срок (for 3 days).","I'm allergic to + что-то.","should — «следует»: How often should I take this?"],m:["My head is ill.","I have a headache."]},
+{f:["короткое прил. + -er + than → cheaper than","more + длинное прил. + than → more expensive than","the + -est / the most — самый","not as … as — не такой … как"],e:["This_one/S is/V better/O than_that_one/P","I'd/S+A rather/P stay/V at_home/P"],r:["good → better → the best, bad → worse → the worst.","than = чем.","I prefer A to B — предпочитаю A, а не B.","I'd rather + глагол без to — я бы лучше."],m:["more cheap","cheaper"]},
+{f:["If I could + глагол, I would + глагол — если бы…, то бы…","What makes you + прилагательное? — вопрос к подлежащему","For me, + предложение"],e:["If_I_could_live_anywhere/P I/S would_choose/V Spain/O","What/Q+S makes/V you/O happy/O"],r:["Мечты и нереальное: If + прошедшее (could, had), I would + глагол.","В части с if нет would: If I had money (не If I would have).","What makes you happy? — вопрос к подлежащему, без do.","I'm still figuring it out — процесс: am + -ing."],m:["If I would have money, I would travel.","If I had money, I would travel."]},
+{f:["I've been + глагол-ing + for + срок — делаю уже какое-то время","I can + глагол + much more + наречие + now","My next goal is to + глагол"],e:["I've_been/S+A learning/V English/O for_a_month/P","I/S can_speak/V much_more_confidently/P now/P"],r:["have been + -ing — началось в прошлом и продолжается сейчас.","not … anymore — больше не: I'm not afraid anymore.","Practice makes perfect — пословица.","Главные схемы: П + С + Д; вопрос: помощник + П + С?"],m:["I learn English for a month.","I've been learning English for a month."]}
+];
+function parseChips(line){return line.split(" ").map(tok=>{const i=tok.lastIndexOf("/");const w=tok.slice(0,i).replace(/_/g," "),r=tok.slice(i+1);const roles=r.split("+");
+  const col=roles.length>1?`linear-gradient(90deg,${ROLES[roles[0]][2]},${ROLES[roles[1]][2]})`:ROLES[r][2];
+  return `<span class="gch"><span class="gw" style="background:${col}">${esc(w)}</span><span class="gr">${roles.map(x=>ROLES[x][0]).join(" + ")}</span></span>`;}).join("");}
+function legend(){return `<div class="glegend">${Object.entries(ROLES).map(([k,v])=>`<span><i style="background:${v[2]}"></i><b>${v[0]}</b> — ${v[1]}</span>`).join("")}</div>`;}
+function gramHTML(d){const g=GR[d-1];return `
+  <h3>Формулы</h3><ul class="gf">${g.f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  <h3>Разбор по частям</h3>${g.e.map(l=>`<div class="gline">${parseChips(l)}</div>`).join("")}
+  <details class="small"><summary>Что значат цвета</summary>${legend()}</details>
+  <h3>Правила</h3><ol class="gru">${g.r.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+  <div class="gm"><div>❌ ${esc(g.m[0])}</div><div>✅ ${esc(g.m[1])}</div></div>`;}
+const BASICS=`<div class="card"><h2>📖 Основы: как устроено английское предложение</h2>
+<p>Главное отличие от русского: в английском <b>порядок слов твёрдый</b>, а <b>подлежащее почти всегда обязательно</b>. По-русски можно сказать «Люблю кофе» или «Кофе люблю я», а по-английски только так:</p>
+<div class="gline">${parseChips("I/S love/V coffee/O")}</div>
+<h3>1. Схема утверждения</h3><p><b>Кто → что делает → что / кого → где → когда</b></p>
+<div class="gline">${parseChips("I/S met/V my_friends/O in_the_café/P yesterday/P")}</div>
+<h3>2. Глагол to be (am / is / are)</h3><p>По-русски «быть» прячется: «Я дома», «Она врач». В английском его надо говорить вслух: <b>I am at home. She is a doctor.</b></p>
+<div class="gline">${parseChips("She/S is/V a_doctor/O")}</div>
+<h3>3. Вопрос: помощник выходит вперёд</h3><p>Если есть am / is / are / can / will — он встаёт перед подлежащим. Если глагол обычный — добавляем помощника <b>do / does / did</b>.</p>
+<div class="gline">${parseChips("Are/V you/S tired/O")}</div><div class="gline">${parseChips("Do/A you/S like/V coffee/O")}</div><div class="gline">${parseChips("Where/Q do/A you/S live/V")}</div>
+<h3>4. Отрицание: not после помощника</h3><div class="gline">${parseChips("I/S don't/A understand/V")}</div><div class="gline">${parseChips("She/S isn't/A working/V today/P")}</div>
+<h3>5. Время глагола</h3><ul class="gf"><li>Сейчас, обычно: I work / she works</li><li>Прямо сейчас: I'm working</li><li>В прошлом: I worked / I went</li><li>План: I'm going to work</li><li>Опыт: I've worked / I've been to…</li></ul>
+${legend()}</div>`;
+function renderGram(){
+  let h=BASICS+`<div class="card"><h2>Конспекты по дням</h2><p class="small muted">Нажмите на день, чтобы открыть конспект.</p></div>`;
+  DAYS.forEach((D,i)=>{h+=`<details class="card gday"${i+1===curDay()?" open":""}><summary><b>День ${i+1}.</b> ${esc(D.t)}</summary><div class="tip">📌 ${esc(D.g)}</div>${gramHTML(i+1)}</details>`;});
+  main.innerHTML=h;}
+
 /* ---------- ТЕСТЫ ---------- */
 function makeQs(pool,n){
   const items=shuffle(pool).slice(0,n);
@@ -795,8 +897,8 @@ function renderCards(){
   main.innerHTML=`<div class="card"><h2>Карточки</h2><p class="muted small">Видите русскую фразу → скажите вслух по-английски → переверните. Что помните, будет возвращаться реже, сложное — чаще.</p>
   <div class="row small"><span class="stat">К повторению: ${due.length}</span><span class="stat">Всего: ${all.length}</span><span class="stat">Выучено: ${learned}</span><label class="small"><input type="checkbox" id="rev"> сначала английский</label></div></div>
   <div class="card" id="fc"></div>
-  <div class="card"><h3>Добавить свою карточку</h3><div class="row"><input type="text" id="cEn" placeholder="По-английски" style="flex:2;min-width:180px"><input type="text" id="cRu" placeholder="По-русски" style="flex:2;min-width:140px"><button class="btn" id="cAdd">+ Добавить</button></div></div>`;
-  document.getElementById("cAdd").onclick=()=>{const en=document.getElementById("cEn").value.trim(),ru=document.getElementById("cRu").value.trim();if(!en)return;S.custom.push([en,ru||"—",curDay()]);save();renderCards();};
+  <div class="card"><h3>Добавить свою карточку</h3><p class="small muted" style="margin-top:-4px">Напишите слово по-английски или по-русски, перевод появится сам.</p><div class="row"><input type="text" id="cEn" placeholder="Слово или фраза (можно по-русски)" style="flex:2;min-width:180px"><input type="text" id="cRu" placeholder="Перевод (не обязательно, переведу сама)" style="flex:2;min-width:140px"><button class="btn" id="cAdd">+ Добавить</button></div></div>`;
+  document.getElementById("cAdd").onclick=async()=>{const b=document.getElementById("cAdd");b.disabled=true;const ok=await addCard(document.getElementById("cEn").value,document.getElementById("cRu").value,curDay());b.disabled=false;if(ok)renderCards();};
   const fc=document.getElementById("fc");const rev=document.getElementById("rev");rev.checked=!!S.revCards;rev.onchange=()=>{S.revCards=rev.checked;save();renderCards();};
   let i=0;
   function show(){
